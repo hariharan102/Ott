@@ -9,7 +9,7 @@ struct CollectionView: View {
         let files = kind.files(in: library)
         Group {
             if files.isEmpty {
-                EmptyShelf(title: "No \(kind.rawValue)", detail: kind == .watching ? "Films you start will wait for you here." : "What you upload will appear here.")
+                EmptyShelf(title: "No \(kind.rawValue)", detail: kind == .watching ? "Films you start will wait for you here." : library.manages ? "What you upload will appear here." : "They will appear here when they are added.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if kind == .files || kind == .audio {
                 FileList(files: files)
@@ -29,11 +29,11 @@ struct CollectionView: View {
         .navigationTitle(kind.rawValue)
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
-            if !files.isEmpty {
+            if !files.isEmpty, library.manages {
                 ToolbarItem(placement: .topBarTrailing) { Button(library.selecting ? "Done" : "Select") { withAnimation { library.selecting.toggle() } } }
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
-            if !library.selecting { ToolbarItem(placement: .topBarTrailing) { UploadMenu() } }
+            if !library.selecting, library.manages { ToolbarItem(placement: .topBarTrailing) { UploadMenu() } }
             if library.selecting {
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button("All") { library.selected = Set(files.map(\.id)) }.disabled(library.selected.count == files.count)
@@ -90,7 +90,7 @@ private struct FileRow: View {
             if !library.selecting { MoreMenu(file: file).foregroundStyle(.secondary) }
         }
         .frame(height: 64)
-        .swipeActions { if !library.selecting { Button("Delete", systemImage: "trash", role: .destructive) { library.deleting = [file] }.tint(.red) } }
+        .swipeActions { if !library.selecting, library.manages { Button("Delete", systemImage: "trash", role: .destructive) { library.deleting = [file] }.tint(.red) } }
     }
 }
 
@@ -127,13 +127,15 @@ struct LibraryView: View {
             .padding(.horizontal, Theme.gutter).padding(.vertical, 8)
         }
         .refreshable { await library.refresh() }
-        .overlay { if shown.isEmpty { EmptyShelf(title: "Your Library Is Empty", detail: "Films and photos you upload will appear here.") } }
+        .overlay { if shown.isEmpty { EmptyShelf(title: "Your Library Is Empty", detail: library.manages ? "Films and photos you upload will appear here." : "Movies will appear here when they are added.") } }
         .background(Theme.canvas)
         .navigationTitle("Library")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { UploadMenu() }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            if library.manages {
+                ToolbarItem(placement: .topBarTrailing) { UploadMenu() }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
             ToolbarItem(placement: .topBarTrailing) { AccountMenu() }
         }
     }
@@ -166,7 +168,7 @@ struct SearchView: View {
         .background(Theme.canvas)
         .navigationTitle("Search")
         .toolbarTitleDisplayMode(.inlineLarge)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movies, Photos and Files")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: library.manages ? "Movies, Photos and Files" : "Movies")
         .autocorrectionDisabled()
     }
 

@@ -45,6 +45,8 @@ final class Library {
     private(set) var phase = Phase.opening
     private(set) var email = ""
     private(set) var files: [LibraryFile] = []
+    /// Whether this person may upload, change and delete. The server decides; the screens only follow.
+    private(set) var manages = false
     private(set) var positions: [String: WatchPosition]
     private(set) var transfers: [Transfer] = []
     var staged: [StagedUpload] = []
@@ -82,7 +84,7 @@ final class Library {
         phase = .opening
         do {
             email = try await api.currentUser().email
-            files = try await api.files()
+            try await load()
             phase = .ready
         } catch let error as LibraryError where error.needsSignIn {
             phase = .signedOut
@@ -97,7 +99,7 @@ final class Library {
     func signIn(email: String, password: String) async {
         do {
             self.email = try await api.signIn(email: email, password: password).email
-            files = try await api.files()
+            try await load()
             phase = .ready
         } catch is URLError {
             phase = .offline
@@ -114,10 +116,23 @@ final class Library {
 
     func refresh() async {
         guard phase == .ready else { return }
-        do { files = try await api.files() } catch { handle(error) }
+        do { try await load() }
+        catch LibraryError.response(403, let reason) {
+            // Access was taken away while the app was open.
+            await artwork.clear()
+            reset()
+            message = reason
+        } catch { handle(error) }
+    }
+
+    private func load() async throws {
+        let list = try await api.files()
+        files = list.files
+        manages = list.manages
     }
 
     private func reset() {
+        manages = false
         open = nil
         staged = []
         selecting = false
@@ -142,7 +157,7 @@ final class Library {
 
     /// Films stop at a sheet where a thumbnail can be chosen. Anything else uploads straight away.
     func stage(_ urls: [URL]) {
-        guard phase == .ready else { return }
+        guard phase == .ready, manages else { return }
         let regular = urls.filter { url in
             url.reading { (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
         }

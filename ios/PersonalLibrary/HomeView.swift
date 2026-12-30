@@ -42,15 +42,17 @@ struct HomeView: View {
         .overlay {
             if library.movies.isEmpty && library.photos.isEmpty {
                 EmptyShelf(title: library.files.isEmpty ? "Your Library Is Empty" : "No Movies or Photos",
-                           detail: library.files.isEmpty ? "Films and photos you upload will appear here." : "Your other uploads are in Library, under Files.")
+                           detail: !library.manages ? "Movies will appear here when they are added." : library.files.isEmpty ? "Films and photos you upload will appear here." : "Your other uploads are in Library, under Files.")
             }
         }
         .background(Theme.canvas)
         .navigationTitle("Home")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { UploadMenu() }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            if library.manages {
+                ToolbarItem(placement: .topBarTrailing) { UploadMenu() }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
             ToolbarItem(placement: .topBarTrailing) { AccountMenu() }
         }
     }

@@ -20,7 +20,7 @@ enum Collection: String, CaseIterable, Hashable {
         case .movies: library.movies
         case .photos: library.photos
         case .audio: library.files.filter(\.isAudio)
-        case .files: library.files
+        case .files: library.manages ? library.files : []  // for a viewer it would only repeat the movies
         }
     }
 }
@@ -36,11 +36,13 @@ struct LibraryShell: View {
             Tab("Home", systemImage: "house", value: .home) { stack(.home) { HomeView() } }
             Tab("Movies", systemImage: "film", value: .movies) { stack(.movies) { CollectionView(kind: .movies) } }
             Tab("Photos", systemImage: "photo.on.rectangle", value: .photos) { stack(.photos) { CollectionView(kind: .photos) } }
+                .hidden(!library.manages)
             Tab("Library", systemImage: "rectangle.stack", value: .library) { stack(.library) { LibraryView() } }
             Tab("Search", systemImage: "magnifyingglass", value: .search) { stack(.search) { SearchView() } }
         }
         .tabViewBottomAccessory(isEnabled: !library.transfers.isEmpty) { TransferBar() }
         .onChange(of: page) { library.selecting = false }
+        .onChange(of: library.manages) { _, manages in if !manages, page == .photos { page = .home } }
         #if DEBUG
         .task {
             if let name = ProcessInfo.processInfo.environment["LIBRARY_TEST_PAGE"], let file = library.files.first(where: { $0.name == name }) { path[page].append(file) }
@@ -86,7 +88,7 @@ struct AccountMenu: View {
     @Environment(Library.self) private var library
     var body: some View {
         Menu {
-            Section(library.email) { Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { Task { await library.signOut() } } }
+            Section(library.manages ? "\(library.email) (admin)" : library.email) { Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { Task { await library.signOut() } } }
         } label: {
             Text(library.email.prefix(1).uppercased()).font(.system(size: 17, weight: .semibold))
         }

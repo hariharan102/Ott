@@ -33,14 +33,16 @@ struct FileActions: View {
         if file.isPlayable || file.isImage {
             Button(file.isImage ? "Open" : "Play", systemImage: file.isImage ? "photo" : "play") { library.open = file }
         }
-        Button("Save a Copy", systemImage: "square.and.arrow.up") { desk.saveCopy(file, from: library) }
-        if file.isVideo {
+        if library.manages { Button("Save a Copy", systemImage: "square.and.arrow.up") { desk.saveCopy(file, from: library) } }
+        if file.isVideo, library.manages {
             Button(file.thumbnail == nil ? "Add Thumbnail" : "Change Thumbnail", systemImage: "photo.badge.plus") { desk.chooseThumbnail(for: .file(file)) }
             if file.thumbnail != nil { Button("Remove Thumbnail", systemImage: "rectangle.slash") { Task { await library.setThumbnail(nil, for: file) } } }
         }
         if library.positions[file.id] != nil { Button("Forget Position", systemImage: "arrow.counterclockwise") { library.forgetPosition(file) } }
-        Divider()
-        Button("Delete", systemImage: "trash", role: .destructive) { library.deleting = [file] }
+        if library.manages {
+            Divider()
+            Button("Delete", systemImage: "trash", role: .destructive) { library.deleting = [file] }
+        }
     }
 }
 

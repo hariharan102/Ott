@@ -16,8 +16,10 @@ struct Viewer: View {
             else if failed || player?.failed == true {
                 VStack(spacing: 10) {
                     Text("This \(file.format) file can't be played").font(.system(size: 22, weight: .bold))
-                    Text("Save a copy and open it in a player such as VLC.").foregroundStyle(.secondary)
-                    Button("Save a Copy") { library.open = nil; desk.saveCopy(file, from: library) }.buttonStyle(PrimaryButtonStyle()).padding(.top, 14)
+                    if library.manages {
+                        Text("Save a copy and open it in a player such as VLC.").foregroundStyle(.secondary)
+                        Button("Save a Copy") { library.open = nil; desk.saveCopy(file, from: library) }.buttonStyle(PrimaryButtonStyle()).padding(.top, 14)
+                    }
                 }
                 .multilineTextAlignment(.center).padding(24)
             } else if let player { PlayerView(file: file, model: player) }

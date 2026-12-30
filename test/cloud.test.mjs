@@ -2,15 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHandler } from '../supabase/functions/library/handler.js';
 
-const me = '00000000-0000-4000-8000-000000000001', other = '00000000-0000-4000-8000-000000000002', file = '00000000-0000-4000-8000-00000000000a';
-const environment = { SUPABASE_URL: 'https://fixture.supabase.co', LIBRARY_USERS: me, B2_BUCKET: 'films', B2_REGION: 'eu-central-003', B2_KEY_ID: 'key', B2_APPLICATION_KEY: 'top-secret' };
-const objects = [`${me}/${file}/source/Tom &amp; Ann.mkv`, `${me}/${file}/thumbnail/image.jpg`, `${me}/not-an-id/source/a.mp4`];
+const me = '00000000-0000-4000-8000-000000000001', friend = '00000000-0000-4000-8000-000000000002', stranger = '00000000-0000-4000-8000-000000000003', helper = '00000000-0000-4000-8000-000000000004', file = '00000000-0000-4000-8000-00000000000a';
+const environment = { SUPABASE_URL: 'https://fixture.supabase.co', LIBRARY_OWNER: me, B2_BUCKET: 'films', B2_REGION: 'eu-central-003', B2_KEY_ID: 'key', B2_APPLICATION_KEY: 'top-secret' };
+const roles = { [me]: 'admin', [friend]: 'viewer', [stranger]: 'none', [helper]: 'admin' };
+const objects = [`${me}/${file}/source/Tom &amp; Ann.mkv`, `${me}/${file}/thumbnail/image.jpg`, `${me}/not-an-id/source/a.mp4`, `${me}/00000000-0000-4000-8000-00000000000b/source/me.jpg`, `${me}/00000000-0000-4000-8000-00000000000c/source/passport.pdf`];
 
 function library(settings = {}, calls = []) {
   const handle = createHandler({ ...environment, ...settings }, async (target, { method, body, headers } = {}) => {
     const url = new URL(target);
     if (url.host === 'fixture.supabase.co') {
-      const user = { 'Bearer mine': me, 'Bearer theirs': other }[headers.Authorization];
+      const user = { 'Bearer mine': me, 'Bearer friend': friend, 'Bearer stranger': stranger, 'Bearer helper': helper }[headers.Authorization];
+      if (url.pathname === '/rest/v1/library_members') {
+        if (settings.broken) return new Response('', { status: 500 });
+        assert.equal(url.searchParams.get('user_id'), 'eq.' + user);
+        return Response.json(settings.noRow ? [] : [{ role: roles[user] }]);
+      }
       return user ? Response.json({ id: user }) : new Response('', { status: 401 });
     }
     calls.push({ method: method ?? 'GET', path: decodeURIComponent(url.pathname), query: Object.fromEntries(url.searchParams), body });
@@ -26,19 +32,22 @@ function library(settings = {}, calls = []) {
   };
 }
 
-test('only the chosen accounts get in', async () => {
+test('only people who were let in get in', async () => {
   const ask = library();
   assert.equal((await ask('GET /files')).status, 200);
   assert.equal((await ask('GET /files', { as: null })).status, 401);
   assert.equal((await ask('GET /files', { as: 'forged' })).status, 401);
-  assert.equal((await ask('GET /files', { as: 'theirs' })).status, 403);
-  assert.equal((await library({ LIBRARY_USERS: '' })('GET /files')).status, 403);
+  assert.equal((await ask('GET /files', { as: 'stranger' })).status, 403);
+  assert.equal((await library({ noRow: true })('GET /files')).status, 403);
+  assert.equal((await library({ broken: true })('GET /files')).status, 503);
+  assert.throws(() => library({ LIBRARY_OWNER: '' }));
   assert.throws(() => library({ B2_APPLICATION_KEY: '' }));
 });
 
 test('files are listed with their names, types and thumbnails', async () => {
   const { files } = await library()('GET /files');
-  assert.deepEqual(files, [{ id: file, name: 'Tom & Ann.mkv', size: 5, modified: '2026-12-01T10:00:00.000Z', type: 'video/x-matroska', thumbnail: '2026-12-01T10:00:00.000Z' }]);
+  assert.equal(files.length, 3);
+  assert.deepEqual(files.slice(0, 1), [{ id: file, name: 'Tom & Ann.mkv', size: 5, modified: '2026-12-01T10:00:00.000Z', type: 'video/x-matroska', thumbnail: '2026-12-01T10:00:00.000Z' }]);
 });
 
 test('links stay inside the person’s own folder and never carry the key', async () => {
@@ -68,4 +77,23 @@ test('deleting removes every version, and only of that file', async () => {
   assert.equal(calls[0].query.prefix, `personal-library/${me}/${file}/`);
   assert.deepEqual(calls.slice(1).map(({ method, query }) => [method, query.versionId]), [['DELETE', 'v1'], ['DELETE', 'v2']]);
   assert.equal((await library()('DELETE /file?id=')).status, 400);
+});
+
+test('a viewer watches the films, and can do nothing else', async () => {
+  const calls = [], ask = library({}, calls), as = 'friend', body = JSON.stringify({ name: 'a.mkv', size: 5, id: file, uploadId: 'up-1', tags: ['"a"'] });
+  const list = await ask('GET /files', { as });
+  assert.equal(list.admin, false);
+  assert.deepEqual(list.files.map(({ name }) => name), ['Tom & Ann.mkv']);
+  assert.match((await ask(`GET /link?id=${file}&name=a.mkv`, { as })).url, new RegExp(`/personal-library/${me}/${file}/source/a\\.mkv`));
+  for (const name of ['me.jpg', 'passport.pdf']) assert.equal((await ask(`GET /link?id=${file}&name=${name}`, { as })).status, 403, name);
+  calls.length = 0;
+  for (const route of ['POST /upload', 'POST /upload/finish', 'POST /upload/stop', `PUT /thumbnail?id=${file}`]) assert.equal((await ask(route, { as, body })).status, 403, route);
+  for (const route of [`DELETE /file?id=${file}`, `DELETE /thumbnail?id=${file}`]) assert.equal((await ask(route, { as })).status, 403, route);
+  assert.equal(calls.length, 0, 'The storage must not even be asked.');
+});
+
+test('a second admin looks after the same library', async () => {
+  const ask = library(), as = 'helper';
+  assert.equal((await ask('GET /files', { as })).admin, true);
+  assert.match((await ask('POST /upload', { as, body: JSON.stringify({ name: 'a.mkv', size: 5 }) })).urls[0], new RegExp(`/personal-library/${me}/`));
 });
