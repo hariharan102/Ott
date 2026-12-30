@@ -72,7 +72,7 @@ fun KindPage(kind: Kind, back: (() -> Unit)? = null) {
     val files = kind.files(library)
     Page(kind.label, back, selectable = files) { padding ->
         if (files.isEmpty()) {
-            Empty(kind.icon, "Nothing here yet", if (kind == Kind.WATCHING) "Films you start will wait for you here." else "What you upload will appear here.")
+            Empty(kind.icon, "Nothing here yet", if (kind == Kind.WATCHING) "Films you start will wait for you here." else if (library.manages) "What you upload will appear here." else "They will appear here when they are added.")
             return@Page
         }
         val listed = kind == Kind.FILES || kind == Kind.AUDIO
@@ -151,7 +151,7 @@ fun LibraryPage() {
     val shown = Kind.entries.filter { it.files(library).isNotEmpty() }
     Page("Library", actions = { AccountButton() }) { padding ->
         if (shown.isEmpty()) {
-            Empty(R.drawable.ic_video_library, "Your library is empty", "Films and photos you upload will appear here.")
+            Empty(R.drawable.ic_video_library, "Your library is empty", library.emptyDetail)
             return@Page
         }
         LazyVerticalGrid(
@@ -195,7 +195,7 @@ fun SearchPage() {
         topBar = {
             TextField(
                 query, { query = it }, Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 8.dp),
-                placeholder = { Text("Search movies, photos and files") }, singleLine = true, shape = CircleShape,
+                placeholder = { Text(if (library.manages) "Search movies, photos and files" else "Search movies") }, singleLine = true, shape = CircleShape,
                 leadingIcon = { Symbol(R.drawable.ic_search, null, Modifier.padding(start = 8.dp)) },
                 trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Symbol(R.drawable.ic_close, "Clear") } },
                 colors = TextFieldDefaults.colors(

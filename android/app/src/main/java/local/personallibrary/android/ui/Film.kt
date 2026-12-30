@@ -48,7 +48,7 @@ fun FilmPage(file: LibraryFile, back: (() -> Unit)?) {
                 title = {},
                 navigationIcon = { if (back != null) IconButton(back) { Symbol(R.drawable.ic_arrow_back, "Back") } },
                 actions = {
-                    IconButton({ library.save(file) }) { Symbol(R.drawable.ic_download, "Save a copy") }
+                    if (library.manages) IconButton({ library.save(file) }) { Symbol(R.drawable.ic_download, "Save a copy") }
                     MoreButton(file)
                 },
             )

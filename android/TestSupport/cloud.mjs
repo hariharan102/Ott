@@ -12,6 +12,13 @@ import { createHandler } from '../../supabase/functions/library/handler.js';
 
 const port = Number(process.env.PORT ?? 8792), here = `http://127.0.0.1:${port}`;
 const user = { id: '00000000-0000-4000-8000-000000000001', email: 'one@example.test' };
+// The owner, a friend who only watches, and someone nobody has let in yet.
+const people = [
+  { ...user, role: 'admin' },
+  { id: '00000000-0000-4000-8000-000000000002', email: 'friend@example.test', role: 'viewer' },
+  { id: '00000000-0000-4000-8000-000000000003', email: 'stranger@example.test', role: 'none' },
+];
+const publicly = ({ id, email }) => ({ id, email });
 const password = 'local-fixture-password', cloud = 'https://s3.fixture.backblazeb2.com', bucket = '/films/';
 
 // MARK: Storage
@@ -63,18 +70,20 @@ function send(response, url, range) {
 // MARK: The function and the sign-in
 
 const library = createHandler({
-  SUPABASE_URL: 'https://fixture.supabase.co', LIBRARY_USERS: user.id,
+  SUPABASE_URL: 'https://fixture.supabase.co', LIBRARY_OWNER: user.id,
   B2_BUCKET: 'films', B2_REGION: 'fixture', B2_KEY_ID: 'fixture', B2_APPLICATION_KEY: 'fixture',
 }, async (target, { method = 'GET', headers, body } = {}) => {
   const url = new URL(target);
   if (url.origin === cloud) return storage(method, url, body);
-  return headers.Authorization === 'Bearer fixture' ? Response.json(user) : new Response('', { status: 401 });
+  const person = people.find(({ id }) => headers.Authorization === `Bearer fixture-${id}`);
+  if (!person) return new Response('', { status: 401 });
+  return Response.json(url.pathname === '/rest/v1/library_members' ? [{ role: person.role }] : publicly(person));
 });
 
 function signIn(url, body) {
   const asked = JSON.parse(body), grant = url.searchParams.get('grant_type');
-  const right = grant === 'password' ? asked.email === user.email && asked.password === password : asked.refresh_token === 'fixture';
-  return right ? Response.json({ access_token: 'fixture', refresh_token: 'fixture', expires_in: 3600, user })
+  const person = people.find(({ id, email }) => grant === 'password' ? asked.email === email && asked.password === password : asked.refresh_token === `fixture-${id}`);
+  return person ? Response.json({ access_token: `fixture-${person.id}`, refresh_token: `fixture-${person.id}`, expires_in: 3600, user: publicly(person) })
     : Response.json({ msg: 'Invalid login credentials' }, { status: 400 });
 }
 
@@ -92,4 +101,4 @@ createServer(async (request, response) => {
     const text = (await answer.text()).replaceAll(cloud, here);
     response.writeHead(answer.status, { ...Object.fromEntries(answer.headers), 'Content-Length': Buffer.byteLength(text) }).end(answer.status === 204 ? undefined : text);
   } catch (error) { console.error(error); response.writeHead(500).end(); }
-}).listen(port, '127.0.0.1', () => console.log(`Test library with ${files.size} files on ${here}\nSign in as ${user.email} with ${password}`));
+}).listen(port, '127.0.0.1', () => console.log(`Test library with ${files.size} files on ${here}\nSign in with ${password} as\n${people.map(({ email, role }) => `  ${email} (${role})`).join('\n')}`));

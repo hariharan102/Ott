@@ -80,7 +80,7 @@ private fun PlayerPages(file: LibraryFile) {
             }
             if (kept) { player = next; next.play(); return@LaunchedEffect }
         }
-        trouble = "Save a copy and open it in a player such as VLC."
+        trouble = if (library.manages) "Save a copy and open it in a player such as VLC." else "This phone has no decoder for it."
     }
     DisposableEffect(Unit) { onDispose { player?.stop() } }
     if (file.isVideo) LieDown()
@@ -89,7 +89,7 @@ private fun PlayerPages(file: LibraryFile) {
     when {
         trouble != null || model?.failed == true -> {
             Empty(R.drawable.ic_movie, "This ${file.format} file can't be played", trouble ?: "The connection was lost, or the file is damaged.", Modifier.safeDrawingPadding()) {
-                Button({ library.open = null; library.save(file) }, shapes = ButtonDefaults.shapes()) { Text("Save a copy") }
+                if (library.manages) Button({ library.open = null; library.save(file) }, shapes = ButtonDefaults.shapes()) { Text("Save a copy") }
             }
             CloseButton()
         }

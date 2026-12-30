@@ -48,6 +48,8 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
     var phase by mutableStateOf(Phase.OPENING); private set
     var email by mutableStateOf(""); private set
     var files by mutableStateOf(emptyList<LibraryFile>()); private set
+    /** Whether this person may upload, change and delete. The server decides; the screens only follow. */
+    var manages by mutableStateOf(false); private set
     var refreshing by mutableStateOf(false); private set
     var positions by mutableStateOf(savedPositions()); private set
     val transfers = mutableStateListOf<Transfer>()
@@ -79,7 +81,7 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
         phase = Phase.OPENING
         try {
             email = api.currentUser()
-            files = api.files()
+            load()
             phase = Phase.READY
         } catch (problem: LibraryProblem) {
             phase = Phase.SIGNED_OUT
@@ -92,7 +94,7 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
     suspend fun signIn(email: String, password: String) {
         try {
             this.email = api.signIn(email, password)
-            files = api.files()
+            load()
             phase = Phase.READY
         } catch (problem: LibraryProblem) {
             note = Note(problem.message)
@@ -111,9 +113,26 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
     suspend fun refresh() {
         if (phase != Phase.READY) return
         attempt {
-            files = api.files()
+            try {
+                load()
+            } catch (problem: LibraryProblem) {
+                if (problem.status != 403) throw problem
+                // Access was taken away while the app was open.
+                transfers.toList().forEach { it.job?.cancel() }
+                artwork.clear()
+                reset()
+                note = Note(problem.message)
+                return@attempt
+            }
             artwork.retry()
         }
+    }
+
+    private suspend fun load() {
+        val list = api.files()
+        files = list.files
+        manages = list.manages
+        if (!manages) selection = null
     }
 
     fun pull() = scope.launch {
@@ -122,6 +141,7 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
     }
 
     private fun reset() {
+        manages = false
         open = null
         staged = emptyList()
         selection = null
@@ -154,7 +174,7 @@ class Library(context: Context, val api: CloudApi, private val scope: CoroutineS
 
     /** Films stop at a sheet where a thumbnail can be chosen. Anything else uploads straight away. */
     fun stage(uris: List<Uri>) = scope.launch {
-        if (phase != Phase.READY || uris.isEmpty()) return@launch
+        if (phase != Phase.READY || !manages || uris.isEmpty()) return@launch
         val items = withContext(Dispatchers.IO) { uris.mapNotNull(::describe) }
         if (items.size < uris.size) note = Note("${uris.size - items.size} of them couldn't be read from this phone.")
         if (staged.isNotEmpty() || items.any { it.isVideo }) staged = staged + items else items.forEach(::upload)

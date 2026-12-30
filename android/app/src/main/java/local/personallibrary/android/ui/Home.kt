@@ -46,13 +46,15 @@ private fun featured(library: Library): List<LibraryFile> {
     return films.filter { it.hasPicture }.ifEmpty { films }.take(8)
 }
 
+val Library.emptyDetail get() = if (manages) "Films and photos you upload will appear here." else "Movies will appear here when they are added."
+
 @Composable
 fun HomePage() {
     val library = LocalLibrary.current
     val go = LocalGo.current
     Page("Home", actions = { AccountButton() }) { padding ->
         if (library.movies.isEmpty() && library.photos.isEmpty()) {
-            if (library.files.isEmpty()) Empty(R.drawable.ic_video_library, "Your library is empty", "Films and photos you upload will appear here.")
+            if (library.files.isEmpty()) Empty(R.drawable.ic_video_library, "Your library is empty", library.emptyDetail)
             else Empty(R.drawable.ic_movie, "No movies or photos", "Your other uploads are in Library, under Files.")
             return@Page
         }

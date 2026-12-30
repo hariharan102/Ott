@@ -76,7 +76,7 @@ enum class Kind(val label: String, @DrawableRes val icon: Int) {
         MOVIES -> library.movies
         PHOTOS -> library.photos
         AUDIO -> library.files.filter { it.isAudio }
-        FILES -> library.files
+        FILES -> if (library.manages) library.files else emptyList() // for a viewer it would only repeat the movies
     }
 }
 
@@ -115,6 +115,9 @@ fun Shell() {
         library.selection = null
         Tab.entries.firstOrNull { it.route == entry?.destination?.route }?.let { tab = it }
     }
+    LaunchedEffect(library.manages) {
+        if (!library.manages && tab == Tab.PHOTOS) { navigation.open(Tab.HOME, again = false); tab = Tab.HOME }
+    }
     Awake(library.transfers.isNotEmpty())
     CompositionLocalProvider(LocalGo provides Go(navigation)) {
         WithDesk {
@@ -122,7 +125,7 @@ fun Shell() {
                 navigationSuiteType = suite,
                 navigationItemVerticalArrangement = Arrangement.Center,
                 navigationItems = {
-                    Tab.entries.forEach {
+                    Tab.entries.filter { it != Tab.PHOTOS || library.manages }.forEach {
                         NavigationSuiteItem(
                             selected = it == tab,
                             onClick = { navigation.open(it, again = it == tab); tab = it },

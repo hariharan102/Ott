@@ -30,6 +30,9 @@ import okio.BufferedSink
 /** A file on this phone that is about to be uploaded. */
 data class LocalFile(val uri: Uri, val name: String, val size: Long)
 
+/** What is in the library, and whether this person looks after it or only watches. */
+class Listing(val files: List<LibraryFile>, val manages: Boolean)
+
 /** Sends the request and reads the answer. Leaving the coroutine ends both. */
 suspend fun <T> Call.answer(read: (Response) -> T): T = suspendCancellableCoroutine { waiting ->
     waiting.invokeOnCancellation { cancel() }
@@ -66,7 +69,7 @@ class CloudApi(address: String, key: String, settings: SharedPreferences, privat
         }
     }
 
-    suspend fun files() = ask<FileList>("GET", "files").files
+    suspend fun files() = ask<FileList>("GET", "files").let { Listing(it.files, it.admin) }
 
     /** A private link to the original. It works for 12 hours. */
     suspend fun source(file: LibraryFile) = ask<Link>("GET", "link", mapOf("id" to file.id, "name" to file.name)).url
@@ -154,7 +157,7 @@ class CloudApi(address: String, key: String, settings: SharedPreferences, privat
 
     private inline fun <reified T> json(value: T) = libraryJson.encodeToString(value).toRequestBody(CloudSession.JSON)
 
-    @Serializable private data class FileList(val files: List<LibraryFile>)
+    @Serializable private data class FileList(val files: List<LibraryFile>, val admin: Boolean)
     @Serializable private data class Link(val url: String)
     @Serializable private data class Done(val ok: Boolean)
     @Serializable private data class NewFile(val name: String, val size: Long)

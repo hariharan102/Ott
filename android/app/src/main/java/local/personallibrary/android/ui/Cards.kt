@@ -114,24 +114,27 @@ fun FileMenu(file: LibraryFile, open: Boolean, close: () -> Unit) {
     DropdownMenu(open, close, shape = MaterialTheme.shapes.large) {
         if (file.isPlayable) item("Play", R.drawable.ic_play_circle) { library.open = file }
         if (file.isImage) item("Open", R.drawable.ic_photo_library) { library.open = file }
-        item("Save a copy", R.drawable.ic_download) { library.save(file) }
-        if (file.isVideo) {
+        if (library.manages) item("Save a copy", R.drawable.ic_download) { library.save(file) }
+        if (file.isVideo && library.manages) {
             item(if (file.thumbnail == null) "Add thumbnail" else "Change thumbnail", R.drawable.ic_add_photo_alternate) { desk.chooseThumbnail(ThumbnailTarget.Stored(file)) }
             if (file.thumbnail != null) item("Remove thumbnail", R.drawable.ic_hide_image) { library.setThumbnail(null, file) }
         }
         if (file.id in library.positions) item("Forget position", R.drawable.ic_history) { library.forgetPosition(file) }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        item("Delete", R.drawable.ic_delete, danger = true) { library.deleting = listOf(file) }
+        if (library.manages) {
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            item("Delete", R.drawable.ic_delete, danger = true) { library.deleting = listOf(file) }
+        }
     }
 }
 
 /**
- * A press opens the file, or marks it while files are being selected. A long press starts selecting where [selectable],
+ * A press opens the file, or marks it while files are being selected. A long press starts selecting where that is allowed,
  * and opens the menu anywhere else.
  */
 @Composable
-private fun Pressable(file: LibraryFile, selectable: Boolean, label: String, shape: Shape, modifier: Modifier, open: () -> Unit, content: @Composable BoxScope.(chosen: Boolean) -> Unit) {
+private fun Pressable(file: LibraryFile, mayBeSelected: Boolean, label: String, shape: Shape, modifier: Modifier, open: () -> Unit, content: @Composable BoxScope.(chosen: Boolean) -> Unit) {
     val library = LocalLibrary.current
+    val selectable = mayBeSelected && library.manages
     val selection = library.selection
     val chosen = selection != null && file.id in selection
     var menu by remember { mutableStateOf(false) }

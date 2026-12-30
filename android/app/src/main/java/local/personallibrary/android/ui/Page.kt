@@ -77,13 +77,13 @@ fun Page(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { if (back != null) IconButton(back) { Symbol(R.drawable.ic_arrow_back, "Back") } },
                 actions = {
-                    if (selectable.isNotEmpty()) IconButton({ library.selection = emptySet() }) { Symbol(R.drawable.ic_checklist, "Select") }
+                    if (selectable.isNotEmpty() && library.manages) IconButton({ library.selection = emptySet() }) { Symbol(R.drawable.ic_checklist, "Select") }
                     actions()
                 },
                 scrollBehavior = scroll,
             )
         },
-        floatingActionButton = { if (uploads && selection == null) UploadButton() },
+        floatingActionButton = { if (uploads && library.manages && selection == null) UploadButton() },
     ) { padding ->
         PullToRefreshBox(library.refreshing, { library.pull() }) { content(padding) }
     }
@@ -129,7 +129,7 @@ fun AccountButton() {
             }
         }
         DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
-            Text(library.email, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(if (library.manages) "${library.email} (admin)" else library.email, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             DropdownMenuItem({ Text("Sign out") }, { open = false; library.signOut() }, leadingIcon = { Symbol(R.drawable.ic_logout, null) })
         }
     }

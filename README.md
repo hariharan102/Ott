@@ -72,7 +72,7 @@ The tests in `shared/Tests` run in both apps, against the same offline test serv
 
 ## Android app
 
-A native Kotlin app in [android/](android/), for Android 12 or later on 64-bit ARM phones. It is built with Jetpack Compose and Material 3 Expressive, so it looks like a Pixel's own apps: the colours come from the wallpaper, and it follows the light or dark theme. It does what the iPhone app does and uses the same cloud function, so run `supabase/deploy.sh` as described above first.
+A native Kotlin app in [android/](android/), for Android 12 or later on 64-bit ARM phones. It is built with Jetpack Compose and Material 3 Expressive, so it looks like a Pixel's own apps: the colours come from the wallpaper, and it follows the light or dark theme. It does what the iPhone app does, with the same cloud function and the same roles, so run `supabase/deploy.sh` as described above first.
 
 It is laid out for foldables. A folded phone gets a bar along the foot and one page at a time; an open one gets a rail down the side, with the list of films next to the chosen film and the gap between them on the hinge. Half folded on a table, the film plays on the upright half and the controls lie on the other. Folding and unfolding do not interrupt a film.
 
@@ -84,7 +84,7 @@ Films play in Android's own player (Media3). Anything it can't play whole, such 
 
 Without `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) the release is signed with this computer's debug key. That is fine for your own phone, but an update must be signed with the same key as the app it replaces.
 
-To try the app without Supabase or B2, start the test cloud. It runs the real cloud function with in-memory storage and a synthetic account, and prints the sign-in:
+To try the app without Supabase or B2, start the test cloud. It runs the real cloud function with in-memory storage and three synthetic accounts, an admin, a viewer and one with no access, and prints their sign-ins:
 
 ```sh
 FIXTURE_MEDIA=/folder/with/test/files node android/TestSupport/cloud.mjs
