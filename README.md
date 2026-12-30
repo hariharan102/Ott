@@ -59,3 +59,29 @@ The app needs no Mac and no server of ours. Supabase signs in, a small function 
 2. Run `ios/build-ipa.sh` and add `ios/dist/Personal Library.ipa` in [LiveContainer](https://livecontainer.github.io).
 
 The tests in `shared/Tests` run in both apps, against the same offline test server as above. Start it, then press **Product → Test** with an iPhone simulator chosen.
+
+## Android app
+
+A native Kotlin app in [android/](android/), for Android 12 or later on 64-bit ARM phones. It is built with Jetpack Compose and Material 3 Expressive, so it looks like a Pixel's own apps: the colours come from the wallpaper, and it follows the light or dark theme. It does what the iPhone app does and uses the same cloud function, so run `supabase/deploy.sh` as described above first.
+
+It is laid out for foldables. A folded phone gets a bar along the foot and one page at a time; an open one gets a rail down the side, with the list of films next to the chosen film and the gap between them on the hinge. Half folded on a table, the film plays on the upright half and the controls lie on the other. Folding and unfolding do not interrupt a film.
+
+Films play in Android's own player (Media3). Anything it can't play whole, such as DTS sound or WMV, plays through mpv. Leaving the app while a film plays puts it in a small window; songs play on in the background, except those that need mpv. Double-tap the left or right side to skip 10 seconds and the middle to fill the screen. Pinch to zoom. Saved copies go to Downloads. Keep the app open until an upload has finished. Songs stored in R2 are not listed.
+
+1. Install a JDK (17 or later) and the Android SDK, and give the SDK's folder in `android/local.properties` as `sdk.dir=/path/to/sdk`, or open `android/` in Android Studio, which does it for you.
+2. Fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env`. Only these two are read, and only they go into the app.
+3. Turn on USB debugging on the phone, connect it, and run `./gradlew :app:installRelease` in `android/`.
+
+Without `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) the release is signed with this computer's debug key. That is fine for your own phone, but an update must be signed with the same key as the app it replaces.
+
+To try the app without Supabase or B2, start the test cloud. It runs the real cloud function with in-memory storage and a synthetic account, and prints the sign-in:
+
+```sh
+FIXTURE_MEDIA=/folder/with/test/files node android/TestSupport/cloud.mjs
+adb reverse tcp:8792 tcp:8792
+cd android && ./gradlew :app:installDebug -PlibraryUrl=http://127.0.0.1:8792 -PlibraryKey=sb_publishable_fixture
+```
+
+`./gradlew :app:testDebugUnitTest :app:lintDebug` runs the unit tests and checks. On the Android emulator, mpv decodes video without the hardware decoder, which gives it no picture there.
+
+mpv comes from [libmpv-android](https://github.com/jarnedemeulemeester/libmpv-android) 1.1.0, which is GPL-3.0-or-later, unlike the LGPL build in the Mac and iPhone apps. Keep that in mind before giving the built app to others. The typeface is Google Sans Flex, under the [Open Font License](android/licenses/GoogleSansFlex-OFL.txt).
