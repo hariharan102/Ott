@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Library</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" hidden>
+    <div class="brand"><span class="brand-icon" aria-hidden="true">▰</span> Personal Library</div>
+    <nav aria-label="Library views">
+      <button type="button" data-filter="video" aria-pressed="true"><span aria-hidden="true">▷</span> Movies</button>
+      <button type="button" data-filter="image" aria-pressed="false"><span aria-hidden="true">▧</span> Photos</button>
+      <button type="button" data-filter="all" aria-pressed="false"><span aria-hidden="true">▱</span> All files</button>
+    </nav>
+    <button id="logout" type="button">Sign out</button>
+  </aside>
+  <main>
+    <p id="status" role="status">Checking your session…</p>
+    <form id="login" hidden>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▰</span> Personal Library</div>
+      <h1>Sign in</h1>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <div id="library" hidden>
+      <header class="topbar">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" aria-label="Search movies" placeholder="Search movies" maxlength="100">
+        </label>
+        <label class="upload"><span aria-hidden="true">↑</span> Upload files<input id="upload" type="file" multiple></label>
+      </header>
+      <section class="collection" aria-labelledby="view-title">
+        <div class="collection-heading">
+          <h1 id="view-title">Movies</h1>
+          <p id="result-count" aria-live="polite"></p>
+        </div>
+        <ul id="files" class="gallery"></ul>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+    </div>
+    <dialog aria-labelledby="preview-title">
+      <form method="dialog">
+        <h2 id="preview-title"></h2>
+        <button aria-label="Close preview">Close</button>
+      </form>
+      <div id="preview"></div>
+    </dialog>
+  </main>
+</body>
+</html>

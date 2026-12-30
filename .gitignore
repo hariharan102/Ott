@@ -1,0 +1,11 @@
+.env
+.local-files/
+node_modules/
+
+mac/dist/
+mac/Packages/MPV/Frameworks/
+.server.log
+ios/dist/
+.DS_Store
+xcuserdata/
+supabase/.temp/

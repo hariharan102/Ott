@@ -1,0 +1,10 @@
+{
+  "fill" : { "solid" : "srgb:0.11000,0.11000,0.12000,1.00000" },
+  "groups" : [
+    { "layers" : [ { "image-name" : "sleeve.svg", "name" : "sleeve" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 }, "translucency" : { "enabled" : true, "value" : 0.3 } },
+    { "layers" : [ { "image-name" : "disc.svg", "name" : "disc" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 }, "translucency" : { "enabled" : false, "value" : 0.5 } }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

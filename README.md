@@ -1,0 +1,61 @@
+# Personal Library
+
+A local web app for private files, photos, and video. Supabase Auth handles email/password sign-in. Files live under `personal-library/<Supabase user ID>/` in a private Backblaze B2 bucket, and music can go to a private Cloudflare R2 bucket instead. There is no app sign-up form.
+
+## Run locally
+
+Requires Node.js 22.9 or later.
+
+1. Run `npm ci`.
+2. Fill in `.env` using `.env.example`. The B2 key needs read/write access to the private bucket and its `personal-library/` prefix. Use the S3-compatible HTTPS endpoint with the matching region. Keep these values in the ignored `.env` file. The `R2_` values are optional; see Music below.
+3. Create or confirm your email/password user in Supabase Auth.
+4. Run `npm start` and open http://127.0.0.1:8787. Use `PORT=8789 npm start` if that port is in use.
+
+Sign-in sessions stay local to the app process and reset when it restarts. The earlier prototype's files at the root of `personal-library/` do not belong to an authenticated user's folder and are not listed automatically.
+
+## Video playback
+
+The app stores and serves each original file byte for byte. It recognizes common video extensions including MP4, MOV, MKV, WebM, and AVI. Playback and seeking depend on the browser and device supporting the file’s container and codecs. All originals can be downloaded. The app streams the original with HTTP byte-range support. Playback copies from earlier versions are no longer used and are still in B2 if they were previously generated.
+
+Uploads pass through the local app, with multipart transfers from the local app to B2 for larger files. The browser upload itself does not resume across a connection loss.
+
+Before public deployment, disable self-service Supabase signups if this project is intended only for invited users. Cloudflare deployment needs HTTPS session handling and direct-to-B2 uploads for large files. Native backups and on-device file encryption are not enabled in this build.
+
+## Music
+
+With the four `R2_` settings filled in, new audio files (MP3, M4A, FLAC, WAV, AAC, OGG and Opus) are stored in that R2 bucket. Movies, photos, other files and all thumbnails stay in B2. R2 charges nothing for downloads and is free up to 10 GB for the whole Cloudflare account, so once the music bucket would pass 9 GB, further songs go to B2. The apps show both as one library. Music already in B2 stays there and keeps playing. Leave the four settings empty to keep everything in B2; songs already in R2 are then not listed.
+
+`node --test test/*.test.mjs` checks these rules, and the iPhone app's cloud function, without reading `.env` or using the network.
+
+## Mac app
+
+A native SwiftUI app in [mac/](mac/), for macOS 26 or later. Start the backend with `PORT=8789 npm start`, then open `mac/dist/Personal Library.app`, or run the **PersonalLibraryMac** scheme in [PersonalLibraryMac.xcodeproj](mac/PersonalLibraryMac.xcodeproj). `mac/project.yml` is the source of the Xcode project: run `xcodegen generate` in `mac/` after adding files.
+
+Upload with the toolbar button or by dropping files on the window. Movies can be given a thumbnail in the upload sheet, on the progress panel while they upload, or later from the movie's More menu. It is stored in B2 beside the original; the website and the iPhone app do not show it yet. **Select** in Movies or Photos, a selection in Files, or a file's menu deletes files. Deleting removes the file from R2 and every stored version from B2, and cannot be undone; the keys need permission to delete files. The app remembers on this Mac where each movie was left, and keeps one frame per movie and a small copy of each photo in `~/Library/Caches/local.personallibrary.mac`, so originals are not read from B2 again for thumbnails. Signing out deletes those pictures.
+
+MP4 and MOV play in Apple's player. MKV, WebM, AVI, WMV, FLV and Ogg, and anything Apple's player refuses, play through mpv, from the LGPL build of [MPVKit](https://github.com/mpvkit/MPVKit) 1.1.1. Its frameworks are kept in `mac/Packages/MPV/Frameworks`; if they are missing, run `mac/Packages/MPV/fetch.sh`, which downloads and checks them. With mpv there is no picture in picture, HDR films are shown in standard range, and no frame is taken for the thumbnail, so choose one yourself.
+
+In the player, double-click the left or right side to skip 10 seconds and the middle for full screen. Pinch to zoom, then drag or scroll to move the picture. Keys: Space plays and pauses, the left and right arrows skip, up and down change the volume, F is full screen, Z fills the window, 0 resets the zoom, M mutes and Esc goes back. Subtitles and audio languages come from the file; an SRT or VTT file can be added and is kept on this Mac only.
+
+To use another backend: `defaults write local.personallibrary.mac LibraryServer https://your-server`.
+
+The tests run the real `server.mjs` with in-memory storage and a synthetic account, without reading `.env` or touching B2. The media folder needs a short MP4, and one named `Two Languages.mp4`, about a minute long, with English and Tamil audio and two subtitle tracks. `Two Languages.mkv` is the same film as an MKV, with the title `Dolby 5.1` on its English audio. Start it, then press **Product → Test**:
+
+```sh
+FIXTURE_MEDIA=/folder/with/test/movies PORT=8791 node --import ./mac/TestSupport/fixture.mjs server.mjs
+```
+
+The line figures on the sign-in and empty screens are Hairline figures, drawn with the engine of [@lucasmarkes/hairline](https://www.npmjs.com/package/@lucasmarkes/hairline) (MIT). Their sources are `sleeves.js` and `tin.js` in `mac/Design`; `embed.mjs` there writes the pages the app loads.
+
+## iPhone app
+
+A native SwiftUI app in [ios/](ios/), for iOS 26.1 or later. It looks like Apple TV on an iPhone and does what the Mac app does: MKV and the other formats through mpv, subtitles and audio languages, resuming, thumbnails, selecting and permanent deletion. Its screens are its own. Everything behind them is in [shared/](shared/), which both apps build from. `ios/project.yml` is the source of the Xcode project: run `xcodegen generate` in `ios/` after adding files.
+
+In the player, double-tap the left or right side to skip 10 seconds and the middle to fill the screen. Pinch to zoom, then drag to move the picture. Upload from Files or the photo library with the arrow button, and keep the app open until an upload has finished. Where each film was left is remembered on each device by itself.
+
+The app needs no Mac and no server of ours. Supabase signs in, a small function in the same project ([supabase/functions/library](supabase/functions/library/)) checks that the account is allowed and hands out private links that work for 12 hours, and films go straight between Backblaze and the iPhone. The storage keys stay in Supabase; the app holds only the project's address and publishable key. The app reads B2 only, so songs stored in R2 are not listed in it.
+
+1. Run `supabase/deploy.sh` once, and again after changing the function or the B2 key. It opens Supabase's sign-in in the browser.
+2. Run `ios/build-ipa.sh` and add `ios/dist/Personal Library.ipa` in [LiveContainer](https://livecontainer.github.io).
+
+The tests in `shared/Tests` run in both apps, against the same offline test server as above. Start it, then press **Product → Test** with an iPhone simulator chosen.

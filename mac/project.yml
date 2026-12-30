@@ -1,0 +1,59 @@
+name: PersonalLibraryMac
+options:
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_IDENTITY: "-"
+packages:
+  # Plays what Apple's player cannot open, MKV first of all. The LGPL build.
+  MPV:
+    path: Packages/MPV
+targets:
+  PersonalLibraryMac:
+    type: application
+    platform: macOS
+    sources:
+      - PersonalLibraryMac
+      - path: ../shared
+        excludes: [Tests]
+    dependencies:
+      - package: MPV
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Personal Library
+        LSApplicationCategoryType: public.app-category.entertainment
+        LibraryAPIBaseURL: $(LIBRARY_API_BASE_URL)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_NAME: Personal Library
+        PRODUCT_MODULE_NAME: PersonalLibraryMac
+        PRODUCT_BUNDLE_IDENTIFIER: local.personallibrary.mac
+        LIBRARY_API_BASE_URL: http://127.0.0.1:8789
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # Runs from Xcode and the tests keep their own settings, sign-in and pictures.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: local.personallibrary.mac.debug
+  PersonalLibraryMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [../shared/Tests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Personal Library.app/Contents/MacOS/Personal Library"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: PersonalLibraryMac
+schemes:
+  PersonalLibraryMac:
+    build:
+      targets:
+        PersonalLibraryMac: all
+    test:
+      targets: [PersonalLibraryMacTests]
