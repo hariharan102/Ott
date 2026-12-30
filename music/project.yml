@@ -1,0 +1,54 @@
+name: MyMusic
+options:
+  deploymentTarget:
+    iOS: "26.1"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  MyMusic:
+    type: application
+    platform: iOS
+    # The sign-in and the way to the cloud are shared with the film apps.
+    sources:
+      - Music
+      - path: ../shared
+        includes: [CloudAPI.swift, CloudSession.swift, LibraryFile.swift, LibraryService.swift, Membership.swift]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: My Music
+        LibraryCloudURL: $(LIBRARY_CLOUD_URL)
+        LibraryCloudKey: $(LIBRARY_CLOUD_KEY)
+        UILaunchScreen:
+          UIColorName: Canvas
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.mymusic.ios
+        # The Supabase project. Its publishable key is made to be seen, unlike the storage keys.
+        LIBRARY_CLOUD_URL: ""
+        LIBRARY_CLOUD_KEY: ""
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  MyMusicTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: MyMusic
+schemes:
+  MyMusic:
+    build:
+      targets:
+        MyMusic: all
+        MyMusicTests: [test]
+    test:
+      targets: [MyMusicTests]

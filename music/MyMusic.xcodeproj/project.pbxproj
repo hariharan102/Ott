@@ -1,0 +1,479 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		018A06F344051188907946C4 /* LibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39DC5459067D4A3C7625A69C /* LibraryService.swift */; };
+		0576036FA60D256F36B7D8B9 /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21DDE9236CF1CB254F72C072 /* NowPlaying.swift */; };
+		116F9C998FF33A684B8DD455 /* turntable.html in Resources */ = {isa = PBXBuildFile; fileRef = 1CBCC13B1451672E16C11533 /* turntable.html */; };
+		511B19D0C89EAE9F7BC0D99C /* DoorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF8AECE5CED12A7249D463C /* DoorView.swift */; };
+		56D04805C0B1AF3A8BAF2499 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = C87625C8CA104F54DB20D48F /* Player.swift */; };
+		64065CEE1E89992689EB4072 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ABACF826A5418236BC85F02 /* Sheets.swift */; };
+		675B10B783EB9724FC23050D /* MyMusicApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5835DF5E33640BA39EC3DF /* MyMusicApp.swift */; };
+		6A7591F6F00075D97F7566D7 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A48BCF2D1CD0E4FD05AEDD /* Theme.swift */; };
+		7667727B1E2979982D617D2F /* CloudSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163AC19912B0594C22365CBF /* CloudSession.swift */; };
+		76A6B08FE346B7F1AA3B51DD /* Membership.swift in Sources */ = {isa = PBXBuildFile; fileRef = A389FA9F900DE0AF0EE31121 /* Membership.swift */; };
+		8FA271AF92AA981591B10E8A /* Intake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12965F7D5594871BF74048EA /* Intake.swift */; };
+		A5DE36E897FF67B859661284 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11007DF0DBEF5C16C789991D /* Assets.xcassets */; };
+		A91666F33E284CC9D43C56B1 /* Covers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43C19850FFCB96B1FA6D9BB /* Covers.swift */; };
+		B1FEDD06C35A8E73F5E6B0B5 /* Shelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DDD82B68843530975E64F5 /* Shelves.swift */; };
+		B3CDFD242F521BAAE70DA8F9 /* Music.swift in Sources */ = {isa = PBXBuildFile; fileRef = E101E6366408ADB4A91AD51B /* Music.swift */; };
+		C3286E6C0D89A6E764899378 /* LibraryFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7833AA002DCDC601165E33D4 /* LibraryFile.swift */; };
+		C6BFEB32CD0A22A6C3F619F3 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B84497F3CB490450507D878 /* Shell.swift */; };
+		E55A6552238284FC6E9ECDF2 /* CloudAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D580E5C256E636F5C07394 /* CloudAPI.swift */; };
+		EDA95904CBEC9C0ABC8C7939 /* MusicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FA4DC3138C6FB96B41A41E /* MusicTests.swift */; };
+		FAD66EEFCFE54475CCA2F337 /* Pages.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25E9E2FA8035C4282D25D9B /* Pages.swift */; };
+		FFDB3FA3C1A3CF77A33CCBEA /* Song.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406B0279C91A3C9B5DA3DB4B /* Song.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DDF262235EDA5C6918C17AEF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 19F55955BD352EAB101E3E72 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 98E427369DA6AB102926CAC2;
+			remoteInfo = MyMusic;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		11007DF0DBEF5C16C789991D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		12965F7D5594871BF74048EA /* Intake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intake.swift; sourceTree = "<group>"; };
+		163AC19912B0594C22365CBF /* CloudSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSession.swift; sourceTree = "<group>"; };
+		17A48BCF2D1CD0E4FD05AEDD /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		1C5835DF5E33640BA39EC3DF /* MyMusicApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMusicApp.swift; sourceTree = "<group>"; };
+		1CBCC13B1451672E16C11533 /* turntable.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = turntable.html; sourceTree = "<group>"; };
+		1EF8AECE5CED12A7249D463C /* DoorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorView.swift; sourceTree = "<group>"; };
+		21DDE9236CF1CB254F72C072 /* NowPlaying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlaying.swift; sourceTree = "<group>"; };
+		23D580E5C256E636F5C07394 /* CloudAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudAPI.swift; sourceTree = "<group>"; };
+		39DC5459067D4A3C7625A69C /* LibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryService.swift; sourceTree = "<group>"; };
+		406B0279C91A3C9B5DA3DB4B /* Song.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Song.swift; sourceTree = "<group>"; };
+		5ABACF826A5418236BC85F02 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		5B84497F3CB490450507D878 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
+		7833AA002DCDC601165E33D4 /* LibraryFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFile.swift; sourceTree = "<group>"; };
+		7C0D289B9B8B3B921537CEEF /* MyMusicTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MyMusicTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A389FA9F900DE0AF0EE31121 /* Membership.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Membership.swift; sourceTree = "<group>"; };
+		C87625C8CA104F54DB20D48F /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
+		CF0B7B1A3ED0495CAEA708DC /* MyMusic.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MyMusic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0DDD82B68843530975E64F5 /* Shelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelves.swift; sourceTree = "<group>"; };
+		E101E6366408ADB4A91AD51B /* Music.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Music.swift; sourceTree = "<group>"; };
+		E2FA4DC3138C6FB96B41A41E /* MusicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicTests.swift; sourceTree = "<group>"; };
+		E43C19850FFCB96B1FA6D9BB /* Covers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Covers.swift; sourceTree = "<group>"; };
+		F25E9E2FA8035C4282D25D9B /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		457FF10060D495CB82D98C8E /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				E2FA4DC3138C6FB96B41A41E /* MusicTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		5A575E054D151DC0E16454F0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CF0B7B1A3ED0495CAEA708DC /* MyMusic.app */,
+				7C0D289B9B8B3B921537CEEF /* MyMusicTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9A6BC33A615380AEFB6D9EAB /* shared */ = {
+			isa = PBXGroup;
+			children = (
+				23D580E5C256E636F5C07394 /* CloudAPI.swift */,
+				163AC19912B0594C22365CBF /* CloudSession.swift */,
+				7833AA002DCDC601165E33D4 /* LibraryFile.swift */,
+				39DC5459067D4A3C7625A69C /* LibraryService.swift */,
+				A389FA9F900DE0AF0EE31121 /* Membership.swift */,
+			);
+			name = shared;
+			path = ../shared;
+			sourceTree = "<group>";
+		};
+		D5B7E3C3F38D08717616D9B2 = {
+			isa = PBXGroup;
+			children = (
+				E8DBB18ED7E52E49BAFA8521 /* Music */,
+				9A6BC33A615380AEFB6D9EAB /* shared */,
+				457FF10060D495CB82D98C8E /* Tests */,
+				5A575E054D151DC0E16454F0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E8DBB18ED7E52E49BAFA8521 /* Music */ = {
+			isa = PBXGroup;
+			children = (
+				11007DF0DBEF5C16C789991D /* Assets.xcassets */,
+				E43C19850FFCB96B1FA6D9BB /* Covers.swift */,
+				1EF8AECE5CED12A7249D463C /* DoorView.swift */,
+				12965F7D5594871BF74048EA /* Intake.swift */,
+				E101E6366408ADB4A91AD51B /* Music.swift */,
+				1C5835DF5E33640BA39EC3DF /* MyMusicApp.swift */,
+				21DDE9236CF1CB254F72C072 /* NowPlaying.swift */,
+				F25E9E2FA8035C4282D25D9B /* Pages.swift */,
+				C87625C8CA104F54DB20D48F /* Player.swift */,
+				5ABACF826A5418236BC85F02 /* Sheets.swift */,
+				5B84497F3CB490450507D878 /* Shell.swift */,
+				D0DDD82B68843530975E64F5 /* Shelves.swift */,
+				406B0279C91A3C9B5DA3DB4B /* Song.swift */,
+				17A48BCF2D1CD0E4FD05AEDD /* Theme.swift */,
+				1CBCC13B1451672E16C11533 /* turntable.html */,
+			);
+			path = Music;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		98E427369DA6AB102926CAC2 /* MyMusic */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0E793F179057529765CEDD0E /* Build configuration list for PBXNativeTarget "MyMusic" */;
+			buildPhases = (
+				E7B1280EB2A28A1E80551433 /* Sources */,
+				593BB126FCEFA240FD148CD0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyMusic;
+			packageProductDependencies = (
+			);
+			productName = MyMusic;
+			productReference = CF0B7B1A3ED0495CAEA708DC /* MyMusic.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CA27E2361BBE2A77804BDA99 /* MyMusicTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01A3D6FA7F34E7170B1D64A2 /* Build configuration list for PBXNativeTarget "MyMusicTests" */;
+			buildPhases = (
+				EF0E0A95BA5AC80B90E705E9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFC1AD64CE8DDF5AF8F40FF3 /* PBXTargetDependency */,
+			);
+			name = MyMusicTests;
+			packageProductDependencies = (
+			);
+			productName = MyMusicTests;
+			productReference = 7C0D289B9B8B3B921537CEEF /* MyMusicTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		19F55955BD352EAB101E3E72 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = DC85AF7B042CDE452D1F569D /* Build configuration list for PBXProject "MyMusic" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D5B7E3C3F38D08717616D9B2;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A575E054D151DC0E16454F0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				98E427369DA6AB102926CAC2 /* MyMusic */,
+				CA27E2361BBE2A77804BDA99 /* MyMusicTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		593BB126FCEFA240FD148CD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5DE36E897FF67B859661284 /* Assets.xcassets in Resources */,
+				116F9C998FF33A684B8DD455 /* turntable.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E7B1280EB2A28A1E80551433 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E55A6552238284FC6E9ECDF2 /* CloudAPI.swift in Sources */,
+				7667727B1E2979982D617D2F /* CloudSession.swift in Sources */,
+				A91666F33E284CC9D43C56B1 /* Covers.swift in Sources */,
+				511B19D0C89EAE9F7BC0D99C /* DoorView.swift in Sources */,
+				8FA271AF92AA981591B10E8A /* Intake.swift in Sources */,
+				C3286E6C0D89A6E764899378 /* LibraryFile.swift in Sources */,
+				018A06F344051188907946C4 /* LibraryService.swift in Sources */,
+				76A6B08FE346B7F1AA3B51DD /* Membership.swift in Sources */,
+				B3CDFD242F521BAAE70DA8F9 /* Music.swift in Sources */,
+				675B10B783EB9724FC23050D /* MyMusicApp.swift in Sources */,
+				0576036FA60D256F36B7D8B9 /* NowPlaying.swift in Sources */,
+				FAD66EEFCFE54475CCA2F337 /* Pages.swift in Sources */,
+				56D04805C0B1AF3A8BAF2499 /* Player.swift in Sources */,
+				64065CEE1E89992689EB4072 /* Sheets.swift in Sources */,
+				C6BFEB32CD0A22A6C3F619F3 /* Shell.swift in Sources */,
+				B1FEDD06C35A8E73F5E6B0B5 /* Shelves.swift in Sources */,
+				FFDB3FA3C1A3CF77A33CCBEA /* Song.swift in Sources */,
+				6A7591F6F00075D97F7566D7 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF0E0A95BA5AC80B90E705E9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDA95904CBEC9C0ABC8C7939 /* MusicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BFC1AD64CE8DDF5AF8F40FF3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 98E427369DA6AB102926CAC2 /* MyMusic */;
+			targetProxy = DDF262235EDA5C6918C17AEF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		20C7D2A66C14C744A15FE3F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyMusic.app/MyMusic";
+			};
+			name = Debug;
+		};
+		40AE9B5F2FB1DB54C22E5A58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyMusic.app/MyMusic";
+			};
+			name = Release;
+		};
+		9320381CD2F95ABDA888458E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_CLOUD_KEY = "";
+				LIBRARY_CLOUD_URL = "";
+				PRODUCT_BUNDLE_IDENTIFIER = local.mymusic.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A31F941B31B19FED0B8ACFAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B4862617496E29FF7E7D11DD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E5386EC90687B1C2C5B2A996 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_CLOUD_KEY = "";
+				LIBRARY_CLOUD_URL = "";
+				PRODUCT_BUNDLE_IDENTIFIER = local.mymusic.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		01A3D6FA7F34E7170B1D64A2 /* Build configuration list for PBXNativeTarget "MyMusicTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20C7D2A66C14C744A15FE3F3 /* Debug */,
+				40AE9B5F2FB1DB54C22E5A58 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0E793F179057529765CEDD0E /* Build configuration list for PBXNativeTarget "MyMusic" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9320381CD2F95ABDA888458E /* Debug */,
+				E5386EC90687B1C2C5B2A996 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DC85AF7B042CDE452D1F569D /* Build configuration list for PBXProject "MyMusic" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A31F941B31B19FED0B8ACFAE /* Debug */,
+				B4862617496E29FF7E7D11DD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 19F55955BD352EAB101E3E72 /* Project object */;
+}
