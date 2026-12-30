@@ -30,6 +30,8 @@ targets:
         LibraryCloudURL: $(LIBRARY_CLOUD_URL)
         LibraryCloudKey: $(LIBRARY_CLOUD_KEY)
         UILaunchScreen: {}
+        # Dark from the first moment, so it doesn't open with a white flash.
+        UIUserInterfaceStyle: Dark
         UIBackgroundModes: [audio]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

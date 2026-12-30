@@ -64,7 +64,8 @@ struct LibraryAPI: LibraryService {
     }
 
     func currentUser() async throws -> LibraryUser { try await json(Session.self, request("/api/session")).user }
-    func files() async throws -> [LibraryFile] { try await json(FileList.self, request("/api/files")).files }
+    /// On this server everyone has a library of their own.
+    func files() async throws -> Listing { Listing(files: try await json(FileList.self, request("/api/files")).files, manages: true) }
 
     func signOut() async throws {
         defer { clearSession() }

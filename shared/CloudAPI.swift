@@ -49,7 +49,10 @@ struct CloudAPI: LibraryService {
         return try JSONDecoder.library.decode(Value.self, from: data)
     }
 
-    func files() async throws -> [LibraryFile] { try await (ask("GET", "files") as FileList).files }
+    func files() async throws -> Listing {
+        let list: FileList = try await ask("GET", "files")
+        return Listing(files: list.files, manages: list.admin)
+    }
 
     func source(_ file: LibraryFile) async throws -> FilmSource {
         FilmSource(url: try await (ask("GET", "link", ["id": file.id, "name": file.name]) as Link).url)
@@ -145,7 +148,7 @@ struct CloudAPI: LibraryService {
         }
     }
 
-    private struct FileList: Decodable { let files: [LibraryFile] }
+    private struct FileList: Decodable { let files: [LibraryFile]; let admin: Bool }
     private struct Link: Decodable { let url: URL }
     private struct Done: Decodable { let ok: Bool }
     private struct NewFile: Encodable { let name: String; let size: Int }

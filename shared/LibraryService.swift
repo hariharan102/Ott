@@ -8,13 +8,19 @@ struct FilmSource {
     var asset: AVURLAsset { AVURLAsset(url: url, options: cookies.isEmpty ? nil : [AVURLAssetHTTPCookiesKey: cookies]) }
 }
 
+/// What is in the library, and whether this person looks after it or only watches.
+struct Listing {
+    let files: [LibraryFile]
+    let manages: Bool
+}
+
 /// The library behind the screens: the server on this Mac, or the cloud.
 protocol LibraryService: Sendable {
     func signIn(email: String, password: String) async throws -> LibraryUser
     func currentUser() async throws -> LibraryUser
     func signOut() async throws
     func clearSession()
-    func files() async throws -> [LibraryFile]
+    func files() async throws -> Listing
     func source(_ file: LibraryFile) async throws -> FilmSource
     func data(_ file: LibraryFile) async throws -> Data
     func thumbnail(for id: String) async throws -> Data

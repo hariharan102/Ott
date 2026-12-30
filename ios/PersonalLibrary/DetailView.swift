@@ -51,7 +51,7 @@ struct DetailView: View {
         }
         .background(Theme.canvas)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Save a Copy", systemImage: "square.and.arrow.up") { desk.saveCopy(file, from: library) } }
+        .toolbar { if library.manages { Button("Save a Copy", systemImage: "square.and.arrow.up") { desk.saveCopy(file, from: library) } } }
         .task(id: file) { duration = await library.artwork.artwork(for: file)?.duration ?? library.positions[file.id]?.duration }
         .onChange(of: library.files) { _, files in if !files.contains(where: { $0.id == file.id }) { dismiss() } }
     }

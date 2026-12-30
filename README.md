@@ -53,7 +53,17 @@ A native SwiftUI app in [ios/](ios/), for iOS 26.1 or later. It looks like Apple
 
 In the player, double-tap the left or right side to skip 10 seconds and the middle to fill the screen. Pinch to zoom, then drag to move the picture. Upload from Files or the photo library with the arrow button, and keep the app open until an upload has finished. Where each film was left is remembered on each device by itself.
 
-The app needs no Mac and no server of ours. Supabase signs in, a small function in the same project ([supabase/functions/library](supabase/functions/library/)) checks that the account is allowed and hands out private links that work for 12 hours, and films go straight between Backblaze and the iPhone. The storage keys stay in Supabase; the app holds only the project's address and publishable key. The app reads B2 only, so songs stored in R2 are not listed in it.
+The app needs no Mac and no server of ours. Supabase signs in, a small function in the same project ([supabase/functions/library](supabase/functions/library/)) checks what the account may do and hands out private links that work for 12 hours, and films go straight between Backblaze and the iPhone. The storage keys stay in Supabase; the app holds only the project's address and publishable key. The app reads B2 only, so songs stored in R2 are not listed in it.
+
+There is one library, and each account has a role in it, set in Supabase under **Table Editor → library_members → role**:
+
+| Role | May |
+|---|---|
+| `none` | Nothing. Every new account starts here |
+| `viewer` | Watch the movies. Photos and other files are not shown |
+| `admin` | See everything, upload, change thumbnails, save copies and delete |
+
+Add a person under **Authentication → Users → Add user**, then set their role. The function checks it on every request, so a change works at once. Links already handed out last up to 12 hours. The Mac app and the website still use the local server, where everyone has a library of their own.
 
 1. Run `supabase/deploy.sh` once, and again after changing the function or the B2 key. It opens Supabase's sign-in in the browser.
 2. Run `ios/build-ipa.sh` and add `ios/dist/Personal Library.ipa` in [LiveContainer](https://livecontainer.github.io).
