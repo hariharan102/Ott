@@ -20,7 +20,6 @@ struct PlayerView: View {
     var body: some View {
         ZStack {
             PlayerSurface(model: model, doubleTap: doubleTap, tap: { controls = !showing; activity += 1 }).ignoresSafeArea()
-            if file.isAudio { Image(systemName: "waveform").font(.system(size: 80, weight: .ultraLight)).foregroundStyle(.tertiary).offset(y: -130).allowsHitTesting(false) }
             if let nudge {
                 Image(systemName: nudge.forward ? "10.arrow.trianglehead.clockwise" : "10.arrow.trianglehead.counterclockwise")
                     .font(.system(size: 28, weight: .medium)).frame(width: 76, height: 76).glassEffect(.regular, in: .circle)
@@ -77,7 +76,7 @@ struct PlayerView: View {
         }
     }
 
-    private func record() { if file.isVideo { library.record(file, seconds: model.time, duration: model.duration) } }
+    private func record() { library.record(file, seconds: model.time, duration: model.duration) }
 
     private func skip(_ seconds: Double) {
         model.skip(seconds)
@@ -120,19 +119,17 @@ struct PlayerView: View {
     private var left: some View {
         HStack(spacing: 10) {
             icon("Close", "xmark") { library.open = nil }.pill()
-            if file.isVideo {
-                HStack(spacing: 2) {
-                    if model.canFloat { icon("Picture in picture", "pip.enter") { model.toggleFloat() } }
-                    icon(model.fills ? "Show the whole picture" : "Fill the screen", model.fills ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") { model.fills.toggle(); activity += 1 }
-                    if model.zoom > 1 {
-                        Button { model.zoom(to: 1) } label: {
-                            Text("\(model.zoom, format: .number.precision(.fractionLength(1)))×").monospacedDigit().font(.system(size: 14, weight: .semibold)).frame(height: 44).padding(.horizontal, 8).contentShape(.rect)
-                        }
-                        .buttonStyle(.plain).accessibilityLabel("Back to normal size")
+            HStack(spacing: 2) {
+                if model.canFloat { icon("Picture in picture", "pip.enter") { model.toggleFloat() } }
+                icon(model.fills ? "Show the whole picture" : "Fill the screen", model.fills ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") { model.fills.toggle(); activity += 1 }
+                if model.zoom > 1 {
+                    Button { model.zoom(to: 1) } label: {
+                        Text("\(model.zoom, format: .number.precision(.fractionLength(1)))×").monospacedDigit().font(.system(size: 14, weight: .semibold)).frame(height: 44).padding(.horizontal, 8).contentShape(.rect)
                     }
+                    .buttonStyle(.plain).accessibilityLabel("Back to normal size")
                 }
-                .pill()
             }
+            .pill()
         }
     }
 
@@ -142,14 +139,12 @@ struct PlayerView: View {
 
     private var menus: some View {
         HStack(spacing: 2) {
-            if file.isVideo {
-                menu("Subtitles", "captions.bubble") {
-                    check("Off", model.chosenSubtitle == nil && !model.showsAdded) { model.choose(subtitle: nil) }
-                    ForEach(model.subtitles) { option in check(option.name, model.chosenSubtitle == option) { model.choose(subtitle: option) } }
-                    if model.added != nil { check("Added File", model.showsAdded) { model.showAdded() } }
-                    Divider()
-                    Button("Add Subtitle File", systemImage: "plus") { addingSubtitles = true }
-                }
+            menu("Subtitles", "captions.bubble") {
+                check("Off", model.chosenSubtitle == nil && !model.showsAdded) { model.choose(subtitle: nil) }
+                ForEach(model.subtitles) { option in check(option.name, model.chosenSubtitle == option) { model.choose(subtitle: option) } }
+                if model.added != nil { check("Added File", model.showsAdded) { model.showAdded() } }
+                Divider()
+                Button("Add Subtitle File", systemImage: "plus") { addingSubtitles = true }
             }
             menu("Language", "waveform") {
                 if model.audio.count < 2 { Text(model.audio.first?.name ?? "One audio track") }

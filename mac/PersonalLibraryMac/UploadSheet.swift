@@ -37,7 +37,7 @@ struct UploadSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { library.staged = [] }
                     .buttonStyle(.glass).controlSize(.extraLarge).keyboardShortcut(.cancelAction)
-                Button(library.staged.count == 1 ? "Upload" : "Upload \(library.staged.count) files") { library.uploadStaged() }
+                Button(library.staged.count == 1 ? "Upload" : "Upload \(library.staged.count) films") { library.uploadStaged() }
                     .buttonStyle(PrimaryButtonStyle()).keyboardShortcut(.defaultAction)
             }
         }
@@ -48,21 +48,14 @@ struct UploadSheet: View {
     private func row(_ item: Binding<StagedUpload>) -> some View {
         let file = item.wrappedValue
         return HStack(spacing: 16) {
-            if file.isVideo {
-                Button { choose(item) } label: { ThumbnailSlot(jpeg: file.thumbnail) }
-                    .buttonStyle(.plain).frame(width: 128, height: 72)
-                    .accessibilityLabel("Choose a thumbnail for \(file.url.lastPathComponent)")
-            } else {
-                Image(systemName: "doc").foregroundStyle(.secondary).frame(width: 128, height: 72)
-            }
+            Button { choose(item) } label: { ThumbnailSlot(jpeg: file.thumbnail) }
+                .buttonStyle(.plain).frame(width: 128, height: 72)
+                .accessibilityLabel("Choose a thumbnail for \(file.url.lastPathComponent)")
             VStack(alignment: .leading, spacing: 8) {
-                Text(file.isVideo ? LibraryFile.movieTitle(file.url.lastPathComponent) : file.url.lastPathComponent)
-                    .font(.system(size: 14, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                if file.isVideo {
-                    HStack(spacing: 8) {
-                        Button(file.thumbnail == nil ? "Choose picture" : "Change") { choose(item) }
-                        if file.thumbnail != nil { Button("Remove") { item.wrappedValue.thumbnail = nil } }
-                    }
+                Text(LibraryFile.movieTitle(file.url.lastPathComponent)).font(.system(size: 14, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                HStack(spacing: 8) {
+                    Button(file.thumbnail == nil ? "Choose picture" : "Change") { choose(item) }
+                    if file.thumbnail != nil { Button("Remove") { item.wrappedValue.thumbnail = nil } }
                 }
             }
             Spacer(minLength: 0)

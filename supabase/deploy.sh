@@ -1,6 +1,7 @@
 #!/bin/bash
 # Switches on the library's cloud part in the Supabase project from .env, or brings it up to date. Safe to run again.
-# It adds the table of who may do what, gives the project four Backblaze values, and sends the function. No other key is sent.
+# It adds the tables of who may do what and of the songs, gives the project the Backblaze and Cloudflare R2 values, and sends the function.
+# No other key is sent. A role that was changed in Supabase stays as it is.
 # Before each change Supabase's tool asks for a yes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,15 +24,19 @@ echo "2 of 5  Signing in to Supabase"
 supabase projects list >/dev/null 2>&1 || supabase login
 
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
-echo "3 of 5  Adding the table of who may do what. The owner becomes the first admin."
+echo "3 of 5  Adding the tables. If there is no admin yet, the owner becomes one."
 cat supabase/migrations/*.sql > "$WORK/members.sql"
-echo "update public.library_members set role = 'admin' where user_id = '$OWNER' and role <> 'admin';" >> "$WORK/members.sql"
+echo "update public.library_members set role = 'admin' where user_id = '$OWNER' and not exists (select 1 from public.library_members where role = 'admin');" >> "$WORK/members.sql"
 supabase db query --remote="$REF" --file "$WORK/members.sql"
 
-echo "4 of 5  Storing the Backblaze values in your project"
+echo "4 of 5  Storing the storage values in your project"
 for name in B2_BUCKET B2_REGION B2_KEY_ID B2_APPLICATION_KEY; do
   value=$(setting $name); [ -n "$value" ] || { echo "$name is missing in .env."; exit 1; }
   echo "$name=$value" >> "$WORK/secrets"
+done
+# Music is optional: without these the film apps work as before.
+for name in R2_BUCKET R2_ENDPOINT R2_KEY_ID R2_SECRET_KEY; do
+  value=$(setting $name); [ -z "$value" ] || echo "$name=$value" >> "$WORK/secrets"
 done
 echo "LIBRARY_OWNER=$OWNER" >> "$WORK/secrets"
 supabase secrets set --remote="$REF" --env-file "$WORK/secrets"
@@ -42,3 +47,8 @@ supabase functions deploy library --remote="$REF" --no-verify-jwt --use-api
 sleep 3
 code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/functions/v1/library/files")
 [ "$code" = 401 ] && echo "Done. It is running, and refuses anyone who is not signed in." || { echo "It answered $code instead of 401. Something is not right yet."; exit 1; }
+KEY=$(setting SUPABASE_PUBLISHABLE_KEY)
+if curl -s -H "apikey: $KEY" "$URL/auth/v1/settings" | grep -q '"mailer_autoconfirm":false'; then
+  echo "New accounts still have to confirm their email first, and Supabase's own mail only reaches your team."
+  echo "To let people straight in: Supabase, Authentication, Sign In / Providers, Email, and switch off Confirm email."
+fi

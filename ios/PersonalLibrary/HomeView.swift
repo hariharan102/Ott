@@ -5,7 +5,7 @@ struct HomeView: View {
 
     /// What was left unfinished comes first, then the newest films.
     private var featured: [LibraryFile] {
-        let playable = library.inProgress.filter(\.isVideo).prefix(1) + library.movies.filter { library.positions[$0.id] == nil }
+        let playable = library.inProgress.prefix(1) + library.movies.filter { library.positions[$0.id] == nil }
         let pictured = playable.filter { !$0.needsMPV || $0.thumbnail != nil }
         return Array((pictured.isEmpty ? Array(playable) : Array(pictured)).prefix(8))
     }
@@ -26,11 +26,6 @@ struct HomeView: View {
                             ForEach(library.movies.prefix(12)) { MovieCard(file: $0).frame(width: Theme.card.width) }
                         }
                     }
-                    if !library.photos.isEmpty {
-                        Shelf(title: "Photos", height: 150, more: .photos) {
-                            ForEach(library.photos.prefix(16)) { PhotoTile(file: $0).frame(width: 150) }
-                        }
-                    }
                 }
                 .padding(.top, featured.isEmpty ? screen.safeAreaInsets.top + 16 : 0)
                 .padding(.bottom, 32)
@@ -40,9 +35,8 @@ struct HomeView: View {
             .refreshable { await library.refresh() }
         }
         .overlay {
-            if library.movies.isEmpty && library.photos.isEmpty {
-                EmptyShelf(title: library.files.isEmpty ? "Your Library Is Empty" : "No Movies or Photos",
-                           detail: !library.manages ? "Movies will appear here when they are added." : library.files.isEmpty ? "Films and photos you upload will appear here." : "Your other uploads are in Library, under Files.")
+            if library.movies.isEmpty {
+                EmptyShelf(title: "No Movies Yet", detail: library.manages ? "Films you upload will appear here." : "Movies will appear here when they are added.")
             }
         }
         .background(Theme.canvas)

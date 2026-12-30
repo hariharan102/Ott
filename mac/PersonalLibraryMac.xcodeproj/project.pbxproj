@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01D82E9FEAA8516194B5E211 /* PlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5ED5EFF733C0BACA24AAF7 /* PlayerModel.swift */; };
 		12A812DFEC3148456339112A /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 97692877DEAB9F321B931E9C /* AppIcon.icon */; };
+		37504176FD7B783FEB9FBB75 /* Membership.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E134809726733A7F928AD01 /* Membership.swift */; };
 		43F224C1D6C38048645BB346 /* PlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F4BC94718099EA02C3FBC5A /* PlayerEngine.swift */; };
 		4DE1BA2A52C5F0F2DAFF247C /* MPVEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0FAD0261DAFBC973122E91 /* MPVEngine.swift */; };
 		4F25795191CA70B6F4236908 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F03B20EECE50EDA8108D60 /* PlayerView.swift */; };
@@ -28,6 +29,7 @@
 		DFCF9332A35C1BFE6450DCB5 /* LibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEDEBB6F8F02A15B64C1F39 /* LibraryService.swift */; };
 		E09E9EFAD1278611699B5D3F /* HairlineFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E0E80D2F74E9E236E8A54B /* HairlineFigure.swift */; };
 		E2525995DCCCBB6DDFF21FB7 /* LibraryFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01273D2AFED0D768993C2123 /* LibraryFile.swift */; };
+		E28DBC769BEA5289563E8046 /* CloudSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4A88766D01715C60822C43 /* CloudSession.swift */; };
 		E53A80C0D67C48B3EFAD8780 /* Viewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 438203CE4742D7B42E62DD21 /* Viewer.swift */; };
 		E74C19583F84E562A31FFC19 /* tin.html in Resources */ = {isa = PBXBuildFile; fileRef = 17A8E9560E05BD5AC5386162 /* tin.html */; };
 		F4B567AE2570A4A9FC039B60 /* MPV in Frameworks */ = {isa = PBXBuildFile; productRef = BFC79089637CE467EBF165DA /* MPV */; };
@@ -50,12 +52,14 @@
 		1695D9F542EF1F711894D75B /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		17A8E9560E05BD5AC5386162 /* tin.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = tin.html; sourceTree = "<group>"; };
 		1A5ED5EFF733C0BACA24AAF7 /* PlayerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerModel.swift; sourceTree = "<group>"; };
+		1B4A88766D01715C60822C43 /* CloudSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSession.swift; sourceTree = "<group>"; };
 		438203CE4742D7B42E62DD21 /* Viewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Viewer.swift; sourceTree = "<group>"; };
 		44F511EDCC58B742671E300F /* Shelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelves.swift; sourceTree = "<group>"; };
 		49E0E80D2F74E9E236E8A54B /* HairlineFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HairlineFigure.swift; sourceTree = "<group>"; };
 		582934DA786E7ED1F49B28FB /* LibraryShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryShell.swift; sourceTree = "<group>"; };
 		5FFF5087DC39EA62E5065D43 /* MPV */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MPV; path = Packages/MPV; sourceTree = SOURCE_ROOT; };
 		727E81095C7A624DA85FAC49 /* PersonalLibraryMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalLibraryMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E134809726733A7F928AD01 /* Membership.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Membership.swift; sourceTree = "<group>"; };
 		7F4BC94718099EA02C3FBC5A /* PlayerEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerEngine.swift; sourceTree = "<group>"; };
 		8CD3060B9A9FDCB3CAE38249 /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
 		97692877DEAB9F321B931E9C /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -129,10 +133,12 @@
 			children = (
 				8CD3060B9A9FDCB3CAE38249 /* ArtworkStore.swift */,
 				CBCC65BB6E207BF87732EDC9 /* CloudAPI.swift */,
+				1B4A88766D01715C60822C43 /* CloudSession.swift */,
 				1695D9F542EF1F711894D75B /* Library.swift */,
 				F73274972A73DD54069F6755 /* LibraryAPI.swift */,
 				01273D2AFED0D768993C2123 /* LibraryFile.swift */,
 				9CEDEBB6F8F02A15B64C1F39 /* LibraryService.swift */,
+				7E134809726733A7F928AD01 /* Membership.swift */,
 				EC0FAD0261DAFBC973122E91 /* MPVEngine.swift */,
 				7F4BC94718099EA02C3FBC5A /* PlayerEngine.swift */,
 				1A5ED5EFF733C0BACA24AAF7 /* PlayerModel.swift */,
@@ -264,6 +270,7 @@
 			files = (
 				6CC7F1CB0A7D3D92D09EF00E /* ArtworkStore.swift in Sources */,
 				A90B305B0504A53B0F49DC7E /* CloudAPI.swift in Sources */,
+				E28DBC769BEA5289563E8046 /* CloudSession.swift in Sources */,
 				E09E9EFAD1278611699B5D3F /* HairlineFigure.swift in Sources */,
 				DA8815CF96559F9D907AB444 /* Library.swift in Sources */,
 				AA5D18A3F308867358BE54D3 /* LibraryAPI.swift in Sources */,
@@ -271,6 +278,7 @@
 				DFCF9332A35C1BFE6450DCB5 /* LibraryService.swift in Sources */,
 				DFA992B64FE3DCEE7BB4A0AE /* LibraryShell.swift in Sources */,
 				4DE1BA2A52C5F0F2DAFF247C /* MPVEngine.swift in Sources */,
+				37504176FD7B783FEB9FBB75 /* Membership.swift in Sources */,
 				585B0A081E99307B620ABBC8 /* Panels.swift in Sources */,
 				94AD0BDE71A7E5872C2B89D1 /* PersonalLibraryApp.swift in Sources */,
 				43F224C1D6C38048645BB346 /* PlayerEngine.swift in Sources */,
@@ -315,6 +323,8 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_API_BASE_URL = "http://127.0.0.1:8789";
+				LIBRARY_CLOUD_KEY = "";
+				LIBRARY_CLOUD_URL = "";
 				PRODUCT_BUNDLE_IDENTIFIER = local.personallibrary.mac;
 				PRODUCT_MODULE_NAME = PersonalLibraryMac;
 				PRODUCT_NAME = "Personal Library";
@@ -390,6 +400,8 @@
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_API_BASE_URL = "http://127.0.0.1:8789";
+				LIBRARY_CLOUD_KEY = "";
+				LIBRARY_CLOUD_URL = "";
 				PRODUCT_BUNDLE_IDENTIFIER = local.personallibrary.mac.debug;
 				PRODUCT_MODULE_NAME = PersonalLibraryMac;
 				PRODUCT_NAME = "Personal Library";

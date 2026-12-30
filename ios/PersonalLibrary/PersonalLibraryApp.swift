@@ -45,6 +45,7 @@ struct RootView: View {
             switch library.phase {
             case .opening: ProgressView()
             case .offline: OfflineView()
+            case .waiting: WaitingView()
             case .signedOut: SignInView()
             case .ready: LibraryShell()
             }
@@ -53,7 +54,7 @@ struct RootView: View {
         .messages(library, unless: library.open != nil)
         .onChange(of: scene) { _, new in
             guard new == .active else { return }
-            Task { if library.phase == .offline { await library.connect() } else { await library.refresh() } }
+            Task { if library.phase == .offline || library.phase == .waiting { await library.connect() } else { await library.refresh() } }
         }
         .task {
             Desk.clearLeftovers()

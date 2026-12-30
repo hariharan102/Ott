@@ -198,7 +198,7 @@ final class LibraryTests: XCTestCase {
         library.record(movie, seconds: 990, duration: 1000)
         XCTAssertNil(library.positions[movie.id])
 
-        let name = "a+b & ü \(UUID()).txt", original = Data("round trip".utf8)
+        let name = "a+b & ü \(UUID()).mkv", original = Data("round trip".utf8)
         let source = FileManager.default.temporaryDirectory.appending(path: name)
         let copy = FileManager.default.temporaryDirectory.appending(path: "copy-" + name)
         defer { for url in [source, copy] { try? FileManager.default.removeItem(at: url) } }

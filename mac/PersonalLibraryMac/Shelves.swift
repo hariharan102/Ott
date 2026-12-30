@@ -13,7 +13,7 @@ struct ArtworkImage: View {
                 if let artwork {
                     Image(decorative: artwork.image, scale: 1).resizable().scaledToFill().transition(.opacity)
                 } else if missing {
-                    Theme.raised.overlay { Image(systemName: file.icon).font(.system(size: 28, weight: .light)).foregroundStyle(.tertiary) }
+                    Theme.raised.overlay { Image(systemName: "film").font(.system(size: 28, weight: .light)).foregroundStyle(.tertiary) }
                 } else { Theme.raised }
             }
             .clipped()
@@ -29,15 +29,17 @@ struct FileActions: View {
     @Environment(Library.self) private var library
     let file: LibraryFile
     var body: some View {
-        if file.isPlayable || file.isImage { Button(file.isImage ? "Open" : "Play") { library.open = file } }
-        Button("Save a Copy…") { library.saveCopy(file) }
-        if file.isVideo {
+        Button("Play") { library.open = file }
+        if library.manages {
+            Button("Save a Copy…") { library.saveCopy(file) }
             Button(file.thumbnail == nil ? "Add Thumbnail…" : "Change Thumbnail…") { library.chooseThumbnail(for: file) }
             if file.thumbnail != nil { Button("Remove Thumbnail") { Task { await library.setThumbnail(nil, for: file) } } }
         }
         if library.positions[file.id] != nil { Button("Forget Position") { library.forgetPosition(file) } }
-        Divider()
-        Button("Delete…", role: .destructive) { library.deleting = [file] }
+        if library.manages {
+            Divider()
+            Button("Delete…", role: .destructive) { library.deleting = [file] }
+        }
     }
 }
 
@@ -47,7 +49,7 @@ struct MoreMenu: View {
         Menu { FileActions(file: file) } label: { Label("More", systemImage: "ellipsis").frame(width: 36, height: 36).contentShape(.circle) }
             .labelStyle(.iconOnly).menuIndicator(.hidden).menuStyle(.button).buttonStyle(.plain)
             .fixedSize()
-            .help("Thumbnail and more")
+            .help("More")
     }
 }
 
@@ -97,28 +99,6 @@ struct MovieCard: View {
         .accessibilityLabel(library.selecting ? file.title : "Play \(file.title)")
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .task(id: file) { duration = await library.artwork.artwork(for: file)?.duration }
-    }
-}
-
-struct PhotoTile: View {
-    @Environment(Library.self) private var library
-    let file: LibraryFile
-    @State private var hovering = false
-    var body: some View {
-        let chosen = library.selected.contains(file.id)
-        Button { if library.selecting { library.toggle(file) } else { library.open = file } } label: {
-            ArtworkImage(file: file).aspectRatio(1, contentMode: .fit)
-                .clipShape(.rect(cornerRadius: 10))
-                .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(chosen ? 1 : hovering ? 0.35 : 0), lineWidth: chosen ? 2 : 1) }
-                .overlay(alignment: .topTrailing) { if library.selecting { SelectionMark(on: chosen) } }
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .contextMenu { FileActions(file: file) }
-        .help(file.name)
-        .accessibilityLabel(library.selecting ? file.title : "Open \(file.title)")
-        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
@@ -185,7 +165,7 @@ struct HomeView: View {
 
     /// What was left unfinished comes first, then the newest films.
     private var featured: [LibraryFile] {
-        let playable = library.inProgress.filter(\.isVideo).prefix(1) + library.movies.filter { library.positions[$0.id] == nil }
+        let playable = library.inProgress.prefix(1) + library.movies.filter { library.positions[$0.id] == nil }
         let pictured = playable.filter { !$0.needsMPV || $0.thumbnail != nil }
         return Array((pictured.isEmpty ? Array(playable) : Array(pictured)).prefix(8))
     }
@@ -206,21 +186,11 @@ struct HomeView: View {
                             ForEach(library.movies.prefix(12)) { MovieCard(file: $0).frame(width: Theme.card.width) }
                         }
                     }
-                    if !library.photos.isEmpty {
-                        Shelf(title: "Photos", height: 177, more: { section = .photos }) {
-                            ForEach(library.photos.prefix(16)) { PhotoTile(file: $0).frame(width: 177) }
-                        }
-                    }
                 }
                 .padding(.top, featured.isEmpty ? 72 : 0)
                 .padding(.bottom, 40)
             }
             .ignoresSafeArea(edges: .top)
-        }
-        .overlay {
-            if library.movies.isEmpty && library.photos.isEmpty {
-                EmptyShelf(title: "No Movies or Photos Yet", detail: "Your other uploads are in Files")
-            }
         }
     }
 }
@@ -341,15 +311,6 @@ private struct MovieGrid: View {
     }
 }
 
-private struct PhotoGrid: View {
-    let files: [LibraryFile]
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 152, maximum: 240), spacing: 8)], alignment: .leading, spacing: 8) {
-            ForEach(files) { PhotoTile(file: $0) }
-        }
-    }
-}
-
 struct MoviesView: View {
     @Environment(Library.self) private var library
     var body: some View {
@@ -367,23 +328,6 @@ struct MoviesView: View {
     }
 }
 
-struct PhotosView: View {
-    @Environment(Library.self) private var library
-    var body: some View {
-        if library.photos.isEmpty {
-            EmptyShelf(title: "No Photos Yet", detail: "Drop some anywhere in this window")
-        } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    PageTitle(title: "Photos", count: library.photos.count)
-                    PhotoGrid(files: library.photos)
-                }
-                .padding(Theme.gutter)
-            }
-        }
-    }
-}
-
 struct RecentView: View {
     @Environment(Library.self) private var library
     var body: some View {
@@ -391,14 +335,8 @@ struct RecentView: View {
             VStack(alignment: .leading, spacing: 40) {
                 Text("Recently Added").font(.system(size: 28, weight: .bold)).accessibilityAddTraits(.isHeader).padding(.bottom, -16)
                 if !library.movies.isEmpty { MovieGrid(files: Array(library.movies.prefix(24))) }
-                if !library.photos.isEmpty { PhotoGrid(files: Array(library.photos.prefix(48))) }
             }
             .padding(Theme.gutter)
-        }
-        .overlay {
-            if library.movies.isEmpty && library.photos.isEmpty {
-                EmptyShelf(title: "No Movies or Photos Yet", detail: "Your other uploads are in Files")
-            }
         }
     }
 }
@@ -412,7 +350,7 @@ struct SearchView: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Movies, photos and files", text: $query).textFieldStyle(.plain).focused($focused)
+                TextField("Movies", text: $query).textFieldStyle(.plain).focused($focused)
                 if !query.isEmpty {
                     Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
                         .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
@@ -430,75 +368,17 @@ struct SearchView: View {
 
     @ViewBuilder private var results: some View {
         let blank = query.trimmingCharacters(in: .whitespaces).isEmpty
-        let found = blank ? library.files.filter { $0.isVideo || $0.isImage } : library.search(query)
-        let movies = found.filter(\.isVideo), photos = found.filter(\.isImage), rest = found.filter { !$0.isVideo && !$0.isImage }
+        let found = blank ? library.movies : library.search(query)
         if found.isEmpty {
             if !blank { ContentUnavailableView.search(text: query) }
         } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: 40) {
-                    if !movies.isEmpty { group("Movies", movies.count) { MovieGrid(files: movies) } }
-                    if !photos.isEmpty { group("Photos", photos.count) { PhotoGrid(files: photos) } }
-                    if !rest.isEmpty {
-                        group("Files", rest.count) {
-                            ForEach(rest) { file in
-                                HStack(spacing: 12) {
-                                    Image(systemName: file.icon).frame(width: 20).foregroundStyle(.secondary)
-                                    Text(file.name).lineLimit(1).truncationMode(.middle)
-                                    Spacer()
-                                    if file.isAudio { Button("Play") { library.open = file } }
-                                    Button("Save a copy") { library.saveCopy(file) }
-                                }
-                                .frame(height: 32)
-                            }
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 16) {
+                    PageTitle(title: "Movies", count: found.count)
+                    MovieGrid(files: found)
                 }
                 .padding(Theme.gutter)
             }
-        }
-    }
-    private func group(_ title: String, _ count: Int, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 16) { PageTitle(title: title, count: count); content() }
-    }
-}
-
-struct FilesView: View {
-    @Environment(Library.self) private var library
-    let files: [LibraryFile]
-    @State private var order = [KeyPathComparator(\LibraryFile.modified, order: .reverse)]
-
-    var body: some View {
-        @Bindable var library = library
-        VStack(alignment: .leading, spacing: 16) {
-            PageTitle(title: "Files", count: files.count).padding(.horizontal, Theme.gutter).padding(.top, Theme.gutter)
-            Table(files.sorted(using: order), selection: $library.selected, sortOrder: $order) {
-                TableColumn("Name", value: \.name) { file in
-                    HStack(spacing: 10) {
-                        Image(systemName: file.icon).frame(width: 20).foregroundStyle(.secondary)
-                        Text(file.name).lineLimit(1).truncationMode(.middle)
-                    }
-                }
-                TableColumn("Kind", value: \.format) { Text($0.format).foregroundStyle(.secondary) }.width(72)
-                TableColumn("Size", value: \.size) {
-                    Text($0.formattedSize).monospacedDigit().foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
-                }.width(88)
-                TableColumn("Added", value: \.modified) {
-                    Text($0.modified, format: .dateTime.day().month(.abbreviated).year()).monospacedDigit().foregroundStyle(.secondary)
-                }.width(112)
-            }
-            .contextMenu(forSelectionType: LibraryFile.ID.self) { ids in
-                if ids.count > 1 {
-                    Button("Delete \(ids.count) Files…", role: .destructive) { library.deleting = files.filter { ids.contains($0.id) } }
-                } else if let file = files.first(where: { ids.contains($0.id) }) { FileActions(file: file) }
-            } primaryAction: { ids in
-                guard let file = files.first(where: { ids.contains($0.id) }) else { return }
-                if file.isPlayable || file.isImage { library.open = file } else { library.saveCopy(file) }
-            }
-            .scrollContentBackground(.hidden)
-            .tableStyle(.inset)
-            .alternatingRowBackgrounds(.disabled)
-            .padding(.horizontal, 16)
         }
     }
 }

@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum Section: String, CaseIterable, Identifiable {
-    case search = "Search", home = "Home", recent = "Recently Added", movies = "Movies", photos = "Photos", files = "Files"
-    static let library: [Section] = [.recent, .movies, .photos, .files]
+    case search = "Search", home = "Home", recent = "Recently Added", movies = "Movies"
+    static let library: [Section] = [.recent, .movies]
     var id: Self { self }
     var icon: String {
         switch self {
@@ -10,8 +10,6 @@ enum Section: String, CaseIterable, Identifiable {
         case .home: "house"
         case .recent: "clock"
         case .movies: "film"
-        case .photos: "photo.on.rectangle"
-        case .files: "folder"
         }
     }
 }
@@ -42,9 +40,11 @@ struct LibraryShell: View {
                         }
                         ToolbarSpacer(.fixed)
                     }
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Upload files", systemImage: "arrow.up") { library.chooseUploads() }
-                            .help("Upload files, or drop them anywhere in this window")
+                    if library.manages {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Upload films", systemImage: "arrow.up") { library.chooseUploads() }
+                                .help("Upload films, or drop them anywhere in this window")
+                        }
                     }
                 }
         }
@@ -52,7 +52,7 @@ struct LibraryShell: View {
         .background { Button("Search") { section = .search }.keyboardShortcut("f").hidden() }
         .onChange(of: section) { library.selecting = false; library.selected = [] }
         .overlay(alignment: .bottom) {
-            if library.selecting || !library.selected.isEmpty { SelectionBar(files: selectable).padding(24) }
+            if library.selecting || !library.selected.isEmpty { SelectionBar(files: library.movies).padding(24) }
         }
         .confirmationDialog(deleteTitle, isPresented: Binding(get: { !library.deleting.isEmpty }, set: { if !$0 { library.deleting = [] } })) {
             Button("Delete", role: .destructive) { [targets = library.deleting] in Task { await library.delete(targets) } }
@@ -60,7 +60,7 @@ struct LibraryShell: View {
         } message: { Text("This removes \(library.deleting.count == 1 ? "it" : "them") from your storage for good. It can't be undone.") }
         .overlay(alignment: .bottomTrailing) { TransferList().padding(24) }
         .overlay {
-            if dropping {
+            if dropping, library.manages {
                 RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.7), lineWidth: 2)
                     .overlay { Text("Drop to upload").font(.title3).padding(20).glassEffect() }
                     .padding(8).allowsHitTesting(false)
@@ -72,36 +72,27 @@ struct LibraryShell: View {
         .task {
             guard Self.environment["LIBRARY_TEST_SELECT"] != nil else { return }
             library.selecting = true
-            library.selected = Set(selectable.prefix(2).map(\.id))
+            library.selected = Set(library.movies.prefix(2).map(\.id))
         }
         #endif
         // The viewer covers the window, so the window's own controls step aside for it.
         .toolbarVisibility(library.open == nil ? .automatic : .hidden, for: .windowToolbar)
     }
 
-    private var canSelect: Bool { !selectable.isEmpty && (section == .movies || section == .photos) }
-    private var selectable: [LibraryFile] {
-        switch section {
-        case .movies: library.movies
-        case .photos: library.photos
-        default: library.files
-        }
-    }
+    private var canSelect: Bool { library.manages && section == .movies && !library.movies.isEmpty }
     private var deleteTitle: String {
         library.deleting.count == 1 ? "Delete “\(library.deleting[0].title)”?" : "Delete \(library.deleting.count) files?"
     }
 
     @ViewBuilder private var detail: some View {
         if library.files.isEmpty {
-            EmptyShelf(title: "Nothing on the shelf yet", detail: "Drop films and photos anywhere in this window")
+            EmptyShelf(title: "No Movies Yet", detail: library.manages ? "Drop one anywhere in this window" : "Movies will appear here when they are added")
         } else {
             switch section ?? .home {
             case .search: SearchView(query: $query)
             case .home: HomeView(section: $section)
             case .recent: RecentView()
             case .movies: MoviesView()
-            case .photos: PhotosView()
-            case .files: FilesView(files: library.files)
             }
         }
     }
@@ -146,7 +137,7 @@ struct EmptyShelf: View {
             HairlineFigure(name: .tin).frame(width: 400, height: 320)
             Text(title).font(.system(size: 24, weight: .medium))
             Text(detail).foregroundStyle(.secondary)
-            Button("Upload files") { library.chooseUploads() }.buttonStyle(PrimaryButtonStyle()).padding(.top, 16)
+            if library.manages { Button("Upload films") { library.chooseUploads() }.buttonStyle(PrimaryButtonStyle()).padding(.top, 16) }
         }
         .padding(32)
     }
@@ -171,7 +162,7 @@ private struct SelectionBar: View {
     }
 }
 
-/// Marks a card or a photo while things are being selected.
+/// Marks a card while things are being selected.
 struct SelectionMark: View {
     let on: Bool
     var body: some View {

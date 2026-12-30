@@ -10,15 +10,11 @@ struct LibraryFile: Decodable, Identifiable, Hashable {
     let thumbnail: Date?
 
     var isVideo: Bool { type.hasPrefix("video/") }
-    var isImage: Bool { type.hasPrefix("image/") }
-    var isAudio: Bool { type.hasPrefix("audio/") }
-    var isPlayable: Bool { isVideo || isAudio }
     var format: String { (name as NSString).pathExtension.uppercased() }
     var formattedSize: String { size.formatted(.byteCount(style: .file)) }
     /// Containers Apple's player cannot open, so the app never spends a download finding out.
     var needsMPV: Bool { ["MKV", "WEBM", "AVI", "FLV", "WMV", "OGV", "OGG"].contains(format) }
-    var icon: String { isVideo ? "film" : isImage ? "photo" : isAudio ? "waveform" : "doc" }
-    var title: String { isVideo ? Self.movieTitle(name) : (name as NSString).deletingPathExtension }
+    var title: String { Self.movieTitle(name) }
 
     /// "The.Long.Night.2024.1080p.WEB-DL.mkv" reads "The Long Night". A name without release tags keeps every word.
     static func movieTitle(_ name: String) -> String {

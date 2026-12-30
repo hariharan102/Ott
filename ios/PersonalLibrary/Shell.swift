@@ -2,31 +2,25 @@ import SwiftUI
 
 /// A page with one kind of thing on it.
 enum Collection: String, CaseIterable, Hashable {
-    case watching = "Continue Watching", recent = "Recently Added", movies = "Movies", photos = "Photos", audio = "Audio", files = "Files"
+    case watching = "Continue Watching", recent = "Recently Added", movies = "Movies"
     var icon: String {
         switch self {
         case .watching: "play.circle"
         case .recent: "clock"
         case .movies: "film"
-        case .photos: "photo.on.rectangle"
-        case .audio: "waveform"
-        case .files: "folder"
         }
     }
     @MainActor func files(in library: Library) -> [LibraryFile] {
         switch self {
         case .watching: library.inProgress
-        case .recent: library.files.filter { $0.isVideo || $0.isImage }
+        case .recent: Array(library.movies.prefix(24))
         case .movies: library.movies
-        case .photos: library.photos
-        case .audio: library.files.filter(\.isAudio)
-        case .files: library.manages ? library.files : []  // for a viewer it would only repeat the movies
         }
     }
 }
 
 struct LibraryShell: View {
-    enum Page: String { case home = "Home", movies = "Movies", photos = "Photos", library = "Library", search = "Search" }
+    enum Page: String { case home = "Home", movies = "Movies", library = "Library", search = "Search" }
     @Environment(Library.self) private var library
     @State private var page = Self.initial
     @State private var path = Paths()
@@ -35,14 +29,11 @@ struct LibraryShell: View {
         TabView(selection: $page) {
             Tab("Home", systemImage: "house", value: .home) { stack(.home) { HomeView() } }
             Tab("Movies", systemImage: "film", value: .movies) { stack(.movies) { CollectionView(kind: .movies) } }
-            Tab("Photos", systemImage: "photo.on.rectangle", value: .photos) { stack(.photos) { CollectionView(kind: .photos) } }
-                .hidden(!library.manages)
             Tab("Library", systemImage: "rectangle.stack", value: .library) { stack(.library) { LibraryView() } }
             Tab("Search", systemImage: "magnifyingglass", value: .search) { stack(.search) { SearchView() } }
         }
         .tabViewBottomAccessory(isEnabled: !library.transfers.isEmpty) { TransferBar() }
         .onChange(of: page) { library.selecting = false }
-        .onChange(of: library.manages) { _, manages in if !manages, page == .photos { page = .home } }
         #if DEBUG
         .task {
             if let name = ProcessInfo.processInfo.environment["LIBRARY_TEST_PAGE"], let file = library.files.first(where: { $0.name == name }) { path[page].append(file) }

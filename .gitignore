@@ -9,3 +9,4 @@ ios/dist/
 .DS_Store
 xcuserdata/
 supabase/.temp/
+music/dist/

@@ -7,6 +7,7 @@ extension Library {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
         panel.prompt = "Upload"
+        panel.message = "Choose films to upload"
         if panel.runModal() == .OK { stage(panel.urls) }
     }
 

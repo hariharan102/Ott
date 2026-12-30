@@ -7,7 +7,7 @@ struct Artwork: @unchecked Sendable {
     let duration: Double?
 }
 
-/// Frames from movies and small copies of photos, kept on disk so each original is read from B2 only once.
+/// Thumbnails and frames from movies, kept on disk so each original is read from B2 only once.
 actor ArtworkStore {
     private let api: any LibraryService
     private let folder = URL.cachesDirectory.appending(path: "\(Bundle.main.bundleIdentifier!)/Artwork")
@@ -54,7 +54,7 @@ actor ArtworkStore {
     }
 
     private func load(_ file: LibraryFile) async -> Artwork? {
-        guard file.thumbnail != nil || file.isImage || (file.isVideo && !file.needsMPV) else { return nil }
+        guard file.thumbnail != nil || !file.needsMPV else { return nil }
         let cached = folder.appending(path: Self.key(file) + ".jpg"), length = folder.appending(path: file.id + ".seconds")
         if let data = try? Data(contentsOf: cached), let image = Self.decode(data, limit: 1920) {
             return Artwork(image: image, duration: (try? String(contentsOf: length, encoding: .utf8)).flatMap(Double.init))
@@ -66,18 +66,13 @@ actor ArtworkStore {
             let image = (try? await api.thumbnail(for: file.id)).flatMap { Self.decode($0, limit: 1920) }
             result = image.map { Artwork(image: $0, duration: (try? String(contentsOf: length, encoding: .utf8)).flatMap(Double.init)) }
         } else {
-            result = file.isImage ? await photo(file) : await frame(file)
+            result = await frame(file)
         }
         guard let result else { return nil }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? Self.jpeg(result.image)?.write(to: cached)
         if let duration = result.duration { try? String(duration).write(to: length, atomically: true, encoding: .utf8) }
         return result
-    }
-
-    private func photo(_ file: LibraryFile) async -> Artwork? {
-        guard let data = try? await api.data(file), let image = Self.decode(data, limit: 900) else { return nil }
-        return Artwork(image: image, duration: nil)
     }
 
     /// A frame a tenth of the way in: past the logos, before anything is given away.

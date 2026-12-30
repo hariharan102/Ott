@@ -1,6 +1,7 @@
 import CoreTransferable
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// What the iPhone's own pickers and share sheet are busy with.
 @MainActor @Observable
@@ -41,12 +42,11 @@ final class Desk {
     nonisolated static func clearLeftovers() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// A photo or film from the photo library, as the original file.
+/// A film from the photo library, as the original file.
 private struct PickedMedia: Transferable {
     let url: URL
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(importedContentType: .movie, importing: copied)
-        FileRepresentation(importedContentType: .image, importing: copied)
     }
     private static func copied(_ received: ReceivedTransferredFile) throws -> PickedMedia {
         let target = try Desk.place(named: received.file.lastPathComponent)
@@ -70,14 +70,16 @@ struct DeskPresentations: ViewModifier {
     @Environment(Library.self) private var library
     @Environment(Desk.self) private var desk
     @State private var media: [PhotosPickerItem] = []
+    /// Everything the iPhone knows as a film, and the kinds only mpv knows.
+    private static let films: [UTType] = [.movie] + ["mkv", "webm", "avi", "flv", "wmv", "ogv", "ts", "m2ts"].compactMap { UTType(filenameExtension: $0) }
 
     func body(content: Content) -> some View {
         @Bindable var desk = desk
         content
-            .fileImporter(isPresented: $desk.choosingFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            .fileImporter(isPresented: $desk.choosingFiles, allowedContentTypes: Self.films, allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result { library.stage(urls) }
             }
-            .photosPicker(isPresented: $desk.choosingMedia, selection: $media, matching: .any(of: [.images, .videos]), preferredItemEncoding: .current)
+            .photosPicker(isPresented: $desk.choosingMedia, selection: $media, matching: .videos, preferredItemEncoding: .current)
             .onChange(of: media) { _, items in
                 guard !items.isEmpty else { return }
                 media = []
@@ -180,22 +182,16 @@ private struct UploadSheet: View {
     private func row(_ item: Binding<StagedUpload>) -> some View {
         let file = item.wrappedValue, name = file.url.lastPathComponent
         return HStack(spacing: 14) {
-            if file.isVideo {
-                Button { desk.chooseThumbnail(for: .staged(file.id)) } label: { ThumbnailSlot(jpeg: file.thumbnail) }
-                    .buttonStyle(.plain).frame(width: 128, height: 72)
-                    .accessibilityLabel("Choose a thumbnail for \(name)")
-            } else {
-                Image(systemName: "doc").foregroundStyle(.secondary).frame(width: 128, height: 72)
-            }
+            Button { desk.chooseThumbnail(for: .staged(file.id)) } label: { ThumbnailSlot(jpeg: file.thumbnail) }
+                .buttonStyle(.plain).frame(width: 128, height: 72)
+                .accessibilityLabel("Choose a thumbnail for \(name)")
             VStack(alignment: .leading, spacing: 6) {
-                Text(file.isVideo ? LibraryFile.movieTitle(name) : name).font(.headline).lineLimit(2)
-                if file.isVideo {
-                    HStack(spacing: 16) {
-                        Button(file.thumbnail == nil ? "Choose Picture" : "Change") { desk.chooseThumbnail(for: .staged(file.id)) }
-                        if file.thumbnail != nil { Button("Remove") { item.wrappedValue.thumbnail = nil } }
-                    }
-                    .font(.subheadline)
+                Text(LibraryFile.movieTitle(name)).font(.headline).lineLimit(2)
+                HStack(spacing: 16) {
+                    Button(file.thumbnail == nil ? "Choose Picture" : "Change") { desk.chooseThumbnail(for: .staged(file.id)) }
+                    if file.thumbnail != nil { Button("Remove") { item.wrappedValue.thumbnail = nil } }
                 }
+                .font(.subheadline)
             }
         }
     }

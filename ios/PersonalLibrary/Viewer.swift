@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Covers the screen with one film, sound or photo.
+/// Covers the screen with one film.
 struct Viewer: View {
     @Environment(Library.self) private var library
     @Environment(Desk.self) private var desk
@@ -12,8 +12,7 @@ struct Viewer: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if file.isImage { PhotoPages(first: file) }
-            else if failed || player?.failed == true {
+            if failed || player?.failed == true {
                 VStack(spacing: 10) {
                     Text("This \(file.format) file can't be played").font(.system(size: 22, weight: .bold))
                     if library.manages {
@@ -32,14 +31,16 @@ struct Viewer: View {
                     .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle).padding(16)
             }
         }
-        .task { if !file.isImage { await start() } }
+        .task { await start() }
         .task {
             // Turning while the cover still slides in would lay it out for the wrong side.
-            guard file.isVideo, (try? await Task.sleep(for: .seconds(0.7))) != nil else { return }
+            guard (try? await Task.sleep(for: .seconds(0.7))) != nil else { return }
             Turning.turn(.landscapeRight, allowing: .allButUpsideDown)
         }
-        .onDisappear { if file.isVideo { Turning.turn(.portrait, allowing: .portrait) } }
-        .onDisappear { if !file.isImage { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) } }
+        .onDisappear {
+            Turning.turn(.portrait, allowing: .portrait)
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     private func start() async {
@@ -59,67 +60,5 @@ struct Viewer: View {
             return
         }
         failed = true
-    }
-}
-
-/// The library's photos, turned by swiping and enlarged by pinching.
-private struct PhotoPages: View {
-    @Environment(Library.self) private var library
-    let first: LibraryFile
-    @State private var shown: LibraryFile.ID?
-
-    var body: some View {
-        TabView(selection: Binding(get: { shown ?? first.id }, set: { shown = $0 })) {
-            ForEach(library.photos) { PhotoPage(file: $0).tag($0.id) }
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea()
-    }
-}
-
-private struct PhotoPage: View {
-    @Environment(Library.self) private var library
-    let file: LibraryFile
-    @State private var photo: CGImage?
-    @State private var failed = false
-    var body: some View {
-        ZStack {
-            if let photo { ZoomingImage(image: photo).accessibilityLabel(file.title) }
-            else if failed { Text("This photo can't be shown").foregroundStyle(.secondary) }
-            else { ProgressView() }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
-            if let data = try? await library.api.data(file), let image = ArtworkStore.decode(data, limit: 3000) { photo = image }
-            else if !Task.isCancelled { failed = true }
-        }
-    }
-}
-
-private struct ZoomingImage: UIViewRepresentable {
-    let image: CGImage
-    func makeUIView(context: Context) -> Zoomer { Zoomer(image: UIImage(cgImage: image)) }
-    func updateUIView(_ view: Zoomer, context: Context) {}
-
-    final class Zoomer: UIScrollView, UIScrollViewDelegate {
-        private let picture: UIImageView
-        init(image: UIImage) {
-            picture = UIImageView(image: image)
-            super.init(frame: .zero)
-            picture.contentMode = .scaleAspectFit
-            delegate = self
-            maximumZoomScale = 5
-            showsHorizontalScrollIndicator = false
-            showsVerticalScrollIndicator = false
-            contentInsetAdjustmentBehavior = .never
-            addSubview(picture)
-            let twice = UITapGestureRecognizer(target: self, action: #selector(twice))
-            twice.numberOfTapsRequired = 2
-            addGestureRecognizer(twice)
-        }
-        required init?(coder: NSCoder) { nil }
-        override func layoutSubviews() { super.layoutSubviews(); if zoomScale == 1 { picture.frame = bounds; contentSize = bounds.size } }
-        func viewForZooming(in scrollView: UIScrollView) -> UIView? { picture }
-        @objc private func twice() { setZoomScale(zoomScale > 1 ? 1 : 2.5, animated: true) }
     }
 }

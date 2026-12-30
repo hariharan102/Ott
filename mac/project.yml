@@ -26,6 +26,8 @@ targets:
         CFBundleDisplayName: Personal Library
         LSApplicationCategoryType: public.app-category.entertainment
         LibraryAPIBaseURL: $(LIBRARY_API_BASE_URL)
+        LibraryCloudURL: $(LIBRARY_CLOUD_URL)
+        LibraryCloudKey: $(LIBRARY_CLOUD_KEY)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
@@ -33,7 +35,10 @@ targets:
         PRODUCT_NAME: Personal Library
         PRODUCT_MODULE_NAME: PersonalLibraryMac
         PRODUCT_BUNDLE_IDENTIFIER: local.personallibrary.mac
+        # Used only when no Supabase project is given below, as in the tests.
         LIBRARY_API_BASE_URL: http://127.0.0.1:8789
+        LIBRARY_CLOUD_URL: ""
+        LIBRARY_CLOUD_KEY: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         # Runs from Xcode and the tests keep their own settings, sign-in and pictures.

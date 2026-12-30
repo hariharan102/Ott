@@ -1,6 +1,29 @@
 import AVFoundation
 import Foundation
 
+struct LibraryUser: Decodable { let email: String }
+
+enum LibraryError: LocalizedError {
+    case response(Int, String), invalidResponse, missingConfiguration
+
+    var errorDescription: String? {
+        switch self {
+        case .response(_, let message): message
+        case .invalidResponse: "The library returned an invalid response."
+        case .missingConfiguration: "Set the library server to an HTTPS address or a local address."
+        }
+    }
+
+    var needsSignIn: Bool {
+        if case .response(401, _) = self { return true }
+        return false
+    }
+    var isRefusal: Bool {
+        if case .response(403, _) = self { return true }
+        return false
+    }
+}
+
 /// Where a film can be played from.
 struct FilmSource {
     let url: URL
@@ -14,12 +37,18 @@ struct Listing {
     let manages: Bool
 }
 
-/// The library behind the screens: the server on this Mac, or the cloud.
-protocol LibraryService: Sendable {
+/// Accounts, wherever they are kept.
+protocol AccountService: Sendable {
     func signIn(email: String, password: String) async throws -> LibraryUser
+    /// Nil when the new account must first be confirmed by email.
+    func signUp(email: String, password: String) async throws -> LibraryUser?
     func currentUser() async throws -> LibraryUser
     func signOut() async throws
     func clearSession()
+}
+
+/// The library behind the screens: the server on this Mac, or the cloud.
+protocol LibraryService: AccountService {
     func files() async throws -> Listing
     func source(_ file: LibraryFile) async throws -> FilmSource
     func data(_ file: LibraryFile) async throws -> Data

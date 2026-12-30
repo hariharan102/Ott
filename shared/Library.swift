@@ -28,7 +28,6 @@ struct StagedUpload: Identifiable {
     let id = UUID()
     let url: URL
     var thumbnail: Data?
-    var isVideo: Bool { Self.isVideo(url) }
 
     static func isVideo(_ url: URL) -> Bool {
         UTType(filenameExtension: url.pathExtension)?.conforms(to: .movie) == true
@@ -37,13 +36,10 @@ struct StagedUpload: Identifiable {
 }
 
 @MainActor @Observable
-final class Library {
-    enum Phase { case opening, offline, signedOut, ready }
-
-    let api: any LibraryService
-    let artwork: ArtworkStore
-    private(set) var phase = Phase.opening
-    private(set) var email = ""
+final class Library: Membership {
+    @ObservationIgnored let api: any LibraryService
+    @ObservationIgnored let artwork: ArtworkStore
+    /// Only films. Anything else in the storage belongs to other apps.
     private(set) var files: [LibraryFile] = []
     /// Whether this person may upload, change and delete. The server decides; the screens only follow.
     private(set) var manages = false
@@ -54,7 +50,6 @@ final class Library {
     var selected: Set<LibraryFile.ID> = []
     /// Files waiting for the person to confirm that they should go.
     var deleting: [LibraryFile] = []
-    var message: String?
     var open: LibraryFile?
 
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
@@ -65,10 +60,10 @@ final class Library {
         artwork = ArtworkStore(api: api)
         let saved = UserDefaults.standard.data(forKey: Self.positionsKey)
         positions = saved.flatMap { try? JSONDecoder().decode([String: WatchPosition].self, from: $0) } ?? [:]
+        super.init(account: api)
     }
 
-    var movies: [LibraryFile] { files.filter(\.isVideo) }
-    var photos: [LibraryFile] { files.filter(\.isImage) }
+    var movies: [LibraryFile] { files }
     var inProgress: [LibraryFile] {
         files.filter { positions[$0.id] != nil }.sorted { positions[$0.id]!.watched > positions[$1.id]!.watched }
     }
@@ -78,92 +73,34 @@ final class Library {
         return files.filter { $0.name.localizedStandardContains(term) || $0.title.localizedStandardContains(term) }
     }
 
-    // MARK: Session
-
-    func connect() async {
-        phase = .opening
-        do {
-            email = try await api.currentUser().email
-            try await load()
-            phase = .ready
-        } catch let error as LibraryError where error.needsSignIn {
-            phase = .signedOut
-        } catch is URLError {
-            phase = .offline
-        } catch {
-            phase = .signedOut
-            message = error.localizedDescription
-        }
-    }
-
-    func signIn(email: String, password: String) async {
-        do {
-            self.email = try await api.signIn(email: email, password: password).email
-            try await load()
-            phase = .ready
-        } catch is URLError {
-            phase = .offline
-        } catch { message = error.localizedDescription }
-    }
-
-    func signOut() async {
-        tasks.values.forEach { $0.cancel() }
-        try? await api.signOut()
-        api.clearSession()
-        await artwork.clear()
-        reset()
-    }
-
-    func refresh() async {
-        guard phase == .ready else { return }
-        do { try await load() }
-        catch LibraryError.response(403, let reason) {
-            // Access was taken away while the app was open.
-            await artwork.clear()
-            reset()
-            message = reason
-        } catch { handle(error) }
-    }
-
-    private func load() async throws {
+    override func load() async throws {
         let list = try await api.files()
-        files = list.files
+        files = list.files.filter(\.isVideo)
         manages = list.manages
     }
 
-    private func reset() {
+    override func clear() async {
+        tasks.values.forEach { $0.cancel() }
+        await artwork.clear()
         manages = false
         open = nil
         staged = []
         selecting = false
         deleting = []
         files = []
-        email = ""
-        phase = .signedOut
-    }
-
-    private func handle(_ error: Error) {
-        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-        if (error as? LibraryError)?.needsSignIn == true {
-            api.clearSession()
-            reset()
-            message = "Your session ended. Sign in again."
-        } else {
-            message = error.localizedDescription
-        }
     }
 
     // MARK: Files in and out
 
-    /// Films stop at a sheet where a thumbnail can be chosen. Anything else uploads straight away.
+    /// Films stop at a sheet where a thumbnail can be chosen.
     func stage(_ urls: [URL]) {
         guard phase == .ready, manages else { return }
         let regular = urls.filter { url in
             url.reading { (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
         }
-        if regular.count < urls.count { message = "Folders can't be uploaded. Choose the files inside them." }
-        let items = regular.map { StagedUpload(url: $0) }
-        if !staged.isEmpty || items.contains(where: \.isVideo) { staged += items } else { upload(items) }
+        let films = regular.filter(StagedUpload.isVideo)
+        if films.count < urls.count { message = regular.count < urls.count ? "Folders can't be uploaded. Choose the films inside them." : "Only films can be added here." }
+        staged += films.map { StagedUpload(url: $0) }
     }
 
     func uploadStaged() {
@@ -174,7 +111,7 @@ final class Library {
 
     private func upload(_ items: [StagedUpload]) {
         for item in items {
-            let start = Transfer(label: "Uploading \(item.url.lastPathComponent)", takesThumbnail: item.isVideo, thumbnail: item.thumbnail)
+            let start = Transfer(label: "Uploading \(item.url.lastPathComponent)", takesThumbnail: true, thumbnail: item.thumbnail)
             transfer(start) { [api] report in
                 let scoped = item.url.startAccessingSecurityScopedResource()
                 defer { if scoped { item.url.stopAccessingSecurityScopedResource() } }
@@ -202,7 +139,7 @@ final class Library {
 
     func delete(_ targets: [LibraryFile]) async {
         for file in targets {
-            do { try await api.delete(file.id) } catch { handle(error); break }
+            do { try await api.delete(file.id) } catch { await handle(error); break }
             await artwork.forget(file)
             forgetPosition(file)
         }
@@ -223,7 +160,7 @@ final class Library {
         do {
             if let jpeg { try await api.setThumbnail(jpeg, for: file.id) } else { try await api.removeThumbnail(for: file.id) }
             await refresh()
-        } catch { handle(error) }
+        } catch { await handle(error) }
     }
 
     func save(_ file: LibraryFile, to target: URL, then done: @escaping () -> Void) {
@@ -248,7 +185,7 @@ final class Library {
                         if let index = self.transfers.firstIndex(where: { $0.id == item.id }) { self.transfers[index].fraction = fraction }
                     }
                 }
-            } catch { self.handle(error) }
+            } catch { await self.handle(error) }
             self.transfers.removeAll { $0.id == item.id }
             self.tasks[item.id] = nil
         }

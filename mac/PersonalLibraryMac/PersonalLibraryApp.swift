@@ -15,9 +15,9 @@ struct PersonalLibraryApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Upload Files…") { library.chooseUploads() }
+                Button("Upload Films…") { library.chooseUploads() }
                     .keyboardShortcut("o")
-                    .disabled(library.phase != .ready)
+                    .disabled(library.phase != .ready || !library.manages)
                 Button("Refresh Library") { Task { await library.refresh() } }
                     .keyboardShortcut("r")
                     .disabled(library.phase != .ready)
@@ -36,6 +36,7 @@ struct RootView: View {
             switch library.phase {
             case .opening: ProgressView().controlSize(.small)
             case .offline: OfflineView()
+            case .waiting: WaitingView()
             case .signedOut: SignInView()
             case .ready: LibraryShell()
             }

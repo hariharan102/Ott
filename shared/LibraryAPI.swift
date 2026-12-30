@@ -1,24 +1,5 @@
 import Foundation
 
-struct LibraryUser: Decodable { let email: String }
-
-enum LibraryError: LocalizedError {
-    case response(Int, String), invalidResponse, missingConfiguration
-
-    var errorDescription: String? {
-        switch self {
-        case .response(_, let message): message
-        case .invalidResponse: "The library returned an invalid response."
-        case .missingConfiguration: "Set the library server to an HTTPS address or a local address."
-        }
-    }
-
-    var needsSignIn: Bool {
-        if case .response(401, _) = self { return true }
-        return false
-    }
-}
-
 /// The library through the server on this Mac.
 struct LibraryAPI: LibraryService {
     let baseURL: URL?
@@ -62,6 +43,9 @@ struct LibraryAPI: LibraryService {
         request.httpBody = try JSONEncoder().encode(["email": email, "password": password])
         return try await json(Session.self, request).user
     }
+
+    /// This server has no accounts of its own to give.
+    func signUp(email: String, password: String) async throws -> LibraryUser? { throw LibraryError.response(501, "Accounts can't be created on this server.") }
 
     func currentUser() async throws -> LibraryUser { try await json(Session.self, request("/api/session")).user }
     /// On this server everyone has a library of their own.

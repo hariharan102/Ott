@@ -13,7 +13,7 @@ struct ArtworkImage: View {
                 if let artwork {
                     Image(decorative: artwork.image, scale: 1).resizable().scaledToFill().transition(.opacity)
                 } else if missing {
-                    Theme.raised.overlay { Image(systemName: file.icon).font(.system(size: 30, weight: .light)).foregroundStyle(.tertiary) }
+                    Theme.raised.overlay { Image(systemName: "film").font(.system(size: 30, weight: .light)).foregroundStyle(.tertiary) }
                 } else { Theme.raised }
             }
             .clipped()
@@ -30,11 +30,9 @@ struct FileActions: View {
     @Environment(Desk.self) private var desk
     let file: LibraryFile
     var body: some View {
-        if file.isPlayable || file.isImage {
-            Button(file.isImage ? "Open" : "Play", systemImage: file.isImage ? "photo" : "play") { library.open = file }
-        }
+        Button("Play", systemImage: "play") { library.open = file }
         if library.manages { Button("Save a Copy", systemImage: "square.and.arrow.up") { desk.saveCopy(file, from: library) } }
-        if file.isVideo, library.manages {
+        if library.manages {
             Button(file.thumbnail == nil ? "Add Thumbnail" : "Change Thumbnail", systemImage: "photo.badge.plus") { desk.chooseThumbnail(for: .file(file)) }
             if file.thumbnail != nil { Button("Remove Thumbnail", systemImage: "rectangle.slash") { Task { await library.setThumbnail(nil, for: file) } } }
         }
@@ -58,7 +56,7 @@ struct MoreMenu: View {
     }
 }
 
-/// Marks a card or a photo while things are being selected.
+/// Marks a card while things are being selected.
 struct SelectionMark: View {
     let on: Bool
     var body: some View {
@@ -82,7 +80,7 @@ struct MovieCard: View {
         let chosen = library.selected.contains(file.id)
         Group {
             if library.selecting { Button { library.toggle(file) } label: { picture(chosen) } }
-            else if resumes || !file.isVideo { Button { library.open = file } label: { picture(false) } }
+            else if resumes { Button { library.open = file } label: { picture(false) } }
             else { NavigationLink(value: file) { picture(false) } }
         }
         .buttonStyle(.plain)
@@ -122,36 +120,10 @@ struct MovieCard: View {
     }
 }
 
-struct PhotoTile: View {
-    @Environment(Library.self) private var library
-    let file: LibraryFile
-    var body: some View {
-        let chosen = library.selected.contains(file.id)
-        Button { if library.selecting { library.toggle(file) } else { library.open = file } } label: {
-            ArtworkImage(file: file).aspectRatio(1, contentMode: .fit)
-                .clipShape(.rect(cornerRadius: 10))
-                .overlay { if chosen { RoundedRectangle(cornerRadius: 10).strokeBorder(.white, lineWidth: 2) } }
-                .overlay(alignment: .topTrailing) { if library.selecting { SelectionMark(on: chosen) } }
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .contextMenu { if !library.selecting { FileActions(file: file) } }
-        .accessibilityLabel(library.selecting ? file.title : "Open \(file.title)")
-        .accessibilityAddTraits(chosen ? .isSelected : [])
-    }
-}
-
 struct MovieGrid: View {
     let files: [LibraryFile]
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 340), spacing: 12)], spacing: 12) { ForEach(files) { MovieCard(file: $0) } }
-    }
-}
-
-struct PhotoGrid: View {
-    let files: [LibraryFile]
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 200), spacing: 6)], spacing: 6) { ForEach(files) { PhotoTile(file: $0) } }
     }
 }
 

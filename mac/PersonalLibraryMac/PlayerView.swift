@@ -17,7 +17,6 @@ struct PlayerView: View {
     var body: some View {
         ZStack {
             PlayerSurface(model: model, doubleTap: doubleTap, tap: { controls.toggle(); activity += 1 }, key: key)
-            if file.isAudio { Image(systemName: "waveform").font(.system(size: 96, weight: .ultraLight)).foregroundStyle(.tertiary).offset(y: -120).allowsHitTesting(false) }
             if let nudge {
                 Image(systemName: nudge.forward ? "10.arrow.trianglehead.clockwise" : "10.arrow.trianglehead.counterclockwise")
                     .font(.system(size: 32, weight: .medium)).frame(width: 88, height: 88).glassEffect(.regular, in: .circle)
@@ -62,7 +61,7 @@ struct PlayerView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in record() }
     }
 
-    private func record() { if file.isVideo { library.record(file, seconds: model.time, duration: model.duration) } }
+    private func record() { library.record(file, seconds: model.time, duration: model.duration) }
 
     private func skip(_ seconds: Double) {
         model.skip(seconds)
@@ -123,10 +122,8 @@ struct PlayerView: View {
     private var left: some View {
         HStack(spacing: 4) {
             icon("Back to the library", "chevron.left") { library.open = nil }
-            if file.isVideo {
-                if model.canFloat { icon("Picture in picture", "pip.enter") { model.toggleFloat() } }
-                icon(model.fills ? "Show the whole picture" : "Fill the window", model.fills ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward") { model.fills.toggle() }
-            }
+            if model.canFloat { icon("Picture in picture", "pip.enter") { model.toggleFloat() } }
+            icon(model.fills ? "Show the whole picture" : "Fill the window", model.fills ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward") { model.fills.toggle() }
             icon("Full screen", "arrow.up.left.and.arrow.down.right") { NSApp.keyWindow?.toggleFullScreen(nil) }
             if model.zoom > 1 {
                 Button { model.zoom(to: 1) } label: {
@@ -149,16 +146,14 @@ struct PlayerView: View {
 
     private var menus: some View {
         HStack(spacing: 4) {
-            if file.isVideo {
-                menu("Subtitles", "captions.bubble") {
-                    check("Off", model.chosenSubtitle == nil && !model.showsAdded) { model.choose(subtitle: nil) }
-                    ForEach(model.subtitles) { option in
-                        check(option.name, model.chosenSubtitle == option) { model.choose(subtitle: option) }
-                    }
-                    if model.added != nil { check("Added File", model.showsAdded) { model.showAdded() } }
-                    Divider()
-                    Button("Add Subtitle File…", action: addSubtitles)
+            menu("Subtitles", "captions.bubble") {
+                check("Off", model.chosenSubtitle == nil && !model.showsAdded) { model.choose(subtitle: nil) }
+                ForEach(model.subtitles) { option in
+                    check(option.name, model.chosenSubtitle == option) { model.choose(subtitle: option) }
                 }
+                if model.added != nil { check("Added File", model.showsAdded) { model.showAdded() } }
+                Divider()
+                Button("Add Subtitle File…", action: addSubtitles)
             }
             menu("Language", "waveform") {
                 if model.audio.count < 2 { Text(model.audio.first?.name ?? "One audio track") }

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		052DAF35CEB137708542D4DC /* Viewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8152794510AAA0866FEAD6A5 /* Viewer.swift */; };
 		0E781FDDF27E4E054E52A149 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CE3AD038709845E1BBEC54 /* DetailView.swift */; };
+		1A2EF680046EE1DE7B731913 /* Membership.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7CE1A8CEC3CD39418BC8BD /* Membership.swift */; };
 		24987A0CA72DB6DD64C117E2 /* cert.pem in Resources */ = {isa = PBXBuildFile; fileRef = 97B00E51FDAC3BB584EE2D70 /* cert.pem */; };
 		291F5C886671B999302BE4F5 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB0A483CA13148AFF4B5409 /* LibraryTests.swift */; };
 		2A4F38AB5CB25DADF0875AD1 /* MPVEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959CAD90125589DAD8F48635 /* MPVEngine.swift */; };
@@ -18,6 +19,7 @@
 		541BCC7C46436D9FC987F503 /* PlayerEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D041FC1BCC298FA94B9330 /* PlayerEngine.swift */; };
 		5C9F6BE6FDA2C3F5F75966E3 /* PersonalLibraryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6E3F88232F6FEEB38E04AF /* PersonalLibraryApp.swift */; };
 		633DE7B8AD43558475C3CFC8 /* LibraryFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6238DDAB2B90BAB377697EB9 /* LibraryFile.swift */; };
+		64113CC29D858EA5F3B26484 /* CloudSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63B3E7E919432682B40EB0D4 /* CloudSession.swift */; };
 		6782CEDF142ECDB0623C1D87 /* CloudAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B807311588289FA1F54514A3 /* CloudAPI.swift */; };
 		6CF716C9856C64B89C7FE331 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254F5C4858F63EF92B5F7641 /* Cards.swift */; };
 		77878D19DF515E5B2309687B /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FB6B9DBC427EF689D816FB1 /* Library.swift */; };
@@ -47,12 +49,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0A7CE1A8CEC3CD39418BC8BD /* Membership.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Membership.swift; sourceTree = "<group>"; };
 		0D7CD279F3F7F56A003AA575 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		0FB0A483CA13148AFF4B5409 /* LibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTests.swift; sourceTree = "<group>"; };
 		17004F3EEFD583CEEED77F05 /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
 		24BE6300C2F2E83C89AC5F3B /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		254F5C4858F63EF92B5F7641 /* Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
 		6238DDAB2B90BAB377697EB9 /* LibraryFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFile.swift; sourceTree = "<group>"; };
+		63B3E7E919432682B40EB0D4 /* CloudSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSession.swift; sourceTree = "<group>"; };
 		65B05BE56EADAD310C01ED55 /* LibraryAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryAPI.swift; sourceTree = "<group>"; };
 		6F12CADF57E8D26B81DFB3E7 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		7B73148CA5FCF3D986A932B1 /* PhoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTests.swift; sourceTree = "<group>"; };
@@ -180,10 +184,12 @@
 			children = (
 				17004F3EEFD583CEEED77F05 /* ArtworkStore.swift */,
 				B807311588289FA1F54514A3 /* CloudAPI.swift */,
+				63B3E7E919432682B40EB0D4 /* CloudSession.swift */,
 				8FB6B9DBC427EF689D816FB1 /* Library.swift */,
 				65B05BE56EADAD310C01ED55 /* LibraryAPI.swift */,
 				6238DDAB2B90BAB377697EB9 /* LibraryFile.swift */,
 				E385B33D1B615D454005B5D8 /* LibraryService.swift */,
+				0A7CE1A8CEC3CD39418BC8BD /* Membership.swift */,
 				959CAD90125589DAD8F48635 /* MPVEngine.swift */,
 				89D041FC1BCC298FA94B9330 /* PlayerEngine.swift */,
 				9B3DC034794B22790807157C /* PlayerModel.swift */,
@@ -298,6 +304,7 @@
 				BB02252ACE77D52E15600CBB /* ArtworkStore.swift in Sources */,
 				6CF716C9856C64B89C7FE331 /* Cards.swift in Sources */,
 				6782CEDF142ECDB0623C1D87 /* CloudAPI.swift in Sources */,
+				64113CC29D858EA5F3B26484 /* CloudSession.swift in Sources */,
 				B961B7063F65F0E5E6D26BB7 /* Desk.swift in Sources */,
 				0E781FDDF27E4E054E52A149 /* DetailView.swift in Sources */,
 				B0AB6CB16ECA1BE3FBC9F2CC /* HomeView.swift in Sources */,
@@ -306,6 +313,7 @@
 				633DE7B8AD43558475C3CFC8 /* LibraryFile.swift in Sources */,
 				440D560B079E5BC8532D3BA1 /* LibraryService.swift in Sources */,
 				2A4F38AB5CB25DADF0875AD1 /* MPVEngine.swift in Sources */,
+				1A2EF680046EE1DE7B731913 /* Membership.swift in Sources */,
 				822F3A5CF9B691E083E5B914 /* Pages.swift in Sources */,
 				5C9F6BE6FDA2C3F5F75966E3 /* PersonalLibraryApp.swift in Sources */,
 				541BCC7C46436D9FC987F503 /* PlayerEngine.swift in Sources */,

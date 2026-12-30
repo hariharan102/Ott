@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Movies, photos, or any other one kind, with selecting and deleting.
+/// Movies of one kind, with selecting and deleting.
 struct CollectionView: View {
     @Environment(Library.self) private var library
     let kind: Collection
@@ -11,16 +11,9 @@ struct CollectionView: View {
             if files.isEmpty {
                 EmptyShelf(title: "No \(kind.rawValue)", detail: kind == .watching ? "Films you start will wait for you here." : library.manages ? "What you upload will appear here." : "They will appear here when they are added.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if kind == .files || kind == .audio {
-                FileList(files: files)
             } else {
                 ScrollView {
-                    VStack(spacing: 24) {
-                        let films = files.filter { !$0.isImage }, photos = files.filter(\.isImage)
-                        if !films.isEmpty { MovieGrid(files: films) }
-                        if !photos.isEmpty { PhotoGrid(files: photos) }
-                    }
-                    .padding(.horizontal, Theme.gutter).padding(.vertical, 12)
+                    MovieGrid(files: files).padding(.horizontal, Theme.gutter).padding(.vertical, 12)
                 }
                 .refreshable { await library.refresh() }
             }
@@ -46,51 +39,6 @@ struct CollectionView: View {
         }
         .toolbarVisibility(library.selecting ? .hidden : .automatic, for: .tabBar)
         .onDisappear { library.selecting = false }
-    }
-}
-
-struct FileList: View {
-    @Environment(Library.self) private var library
-    let files: [LibraryFile]
-    var body: some View {
-        List(files) { FileRow(file: $0).listRowBackground(Color.clear).listRowInsets(.init(top: 0, leading: Theme.gutter, bottom: 0, trailing: 8)) }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .refreshable { await library.refresh() }
-    }
-}
-
-private struct FileRow: View {
-    @Environment(Library.self) private var library
-    @Environment(Desk.self) private var desk
-    let file: LibraryFile
-    var body: some View {
-        HStack(spacing: 14) {
-            Button {
-                if library.selecting { library.toggle(file) }
-                else if file.isPlayable || file.isImage { library.open = file }
-                else { desk.saveCopy(file, from: library) }
-            } label: {
-                HStack(spacing: 14) {
-                    Group {
-                        if library.selecting { Image(systemName: library.selected.contains(file.id) ? "checkmark.circle.fill" : "circle").font(.system(size: 22)) }
-                        else if file.isVideo || file.isImage { ArtworkImage(file: file).clipShape(.rect(cornerRadius: 6)) }
-                        else { Image(systemName: file.icon).font(.system(size: 20)).foregroundStyle(.secondary) }
-                    }
-                    .frame(width: 60, height: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(file.name).font(.system(size: 16, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                        Text("\(file.formattedSize) · \(file.modified.formatted(.dateTime.day().month(.abbreviated).year()))").font(.system(size: 13)).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            if !library.selecting { MoreMenu(file: file).foregroundStyle(.secondary) }
-        }
-        .frame(height: 64)
-        .swipeActions { if !library.selecting, library.manages { Button("Delete", systemImage: "trash", role: .destructive) { library.deleting = [file] }.tint(.red) } }
     }
 }
 
@@ -127,7 +75,7 @@ struct LibraryView: View {
             .padding(.horizontal, Theme.gutter).padding(.vertical, 8)
         }
         .refreshable { await library.refresh() }
-        .overlay { if shown.isEmpty { EmptyShelf(title: "Your Library Is Empty", detail: library.manages ? "Films and photos you upload will appear here." : "Movies will appear here when they are added.") } }
+        .overlay { if shown.isEmpty { EmptyShelf(title: "Your Library Is Empty", detail: library.manages ? "Films you upload will appear here." : "Movies will appear here when they are added.") } }
         .background(Theme.canvas)
         .navigationTitle("Library")
         .toolbarTitleDisplayMode(.inlineLarge)
@@ -155,25 +103,15 @@ struct SearchView: View {
                 }
                 .padding(.horizontal, Theme.gutter).padding(.vertical, 12)
             } else {
-                VStack(alignment: .leading, spacing: 28) {
-                    let movies = found.filter(\.isVideo), photos = found.filter(\.isImage), rest = found.filter { !$0.isVideo && !$0.isImage }
-                    if !movies.isEmpty { group("Movies") { MovieGrid(files: movies) } }
-                    if !photos.isEmpty { group("Photos") { PhotoGrid(files: photos) } }
-                    if !rest.isEmpty { group("Files") { VStack(spacing: 0) { ForEach(rest) { FileRow(file: $0) } } } }
-                }
-                .padding(Theme.gutter)
+                MovieGrid(files: found).padding(Theme.gutter)
             }
         }
         .overlay { if !blank && found.isEmpty { ContentUnavailableView.search(text: query) } }
         .background(Theme.canvas)
         .navigationTitle("Search")
         .toolbarTitleDisplayMode(.inlineLarge)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: library.manages ? "Movies, Photos and Files" : "Movies")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movies")
         .autocorrectionDisabled()
-    }
-
-    private func group(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 12) { Text(title).font(.system(size: 22, weight: .bold)).accessibilityAddTraits(.isHeader); content() }
     }
 }
 
@@ -186,13 +124,10 @@ private struct CategoryTile: View {
         case .watching: [.purple, .indigo]
         case .recent: [.orange, .red]
         case .movies: [.pink, .purple]
-        case .photos: [.mint, .teal]
-        case .audio: [.yellow, .orange]
-        case .files: [.cyan, .blue]
         }
     }
     var body: some View {
-        let cover = kind.files(in: library).first { $0.isImage || $0.thumbnail != nil || ($0.isVideo && !$0.needsMPV) }
+        let cover = kind.files(in: library).first { $0.thumbnail != nil || !$0.needsMPV }
         NavigationLink(value: kind) {
             Color.clear.aspectRatio(2 / 3, contentMode: .fit)
                 .overlay {

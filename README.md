@@ -1,6 +1,6 @@
 # Personal Library
 
-A local web app for private files, photos, and video. Supabase Auth handles email/password sign-in. Files live under `personal-library/<Supabase user ID>/` in a private Backblaze B2 bucket, and music can go to a private Cloudflare R2 bucket instead. There is no app sign-up form.
+A local web app for private files, photos, and video. Supabase Auth handles email/password sign-in. Files live under `personal-library/<Supabase user ID>/` in a private Backblaze B2 bucket, and music can go to a private Cloudflare R2 bucket instead. The iPhone and Mac apps have a form for making an account; the website does not.
 
 ## Run locally
 
@@ -29,15 +29,13 @@ With the four `R2_` settings filled in, new audio files (MP3, M4A, FLAC, WAV, AA
 
 ## Mac app
 
-A native SwiftUI app in [mac/](mac/), for macOS 26 or later. Start the backend with `PORT=8789 npm start`, then open `mac/dist/Personal Library.app`, or run the **PersonalLibraryMac** scheme in [PersonalLibraryMac.xcodeproj](mac/PersonalLibraryMac.xcodeproj). `mac/project.yml` is the source of the Xcode project: run `xcodegen generate` in `mac/` after adding files.
+A native SwiftUI app in [mac/](mac/), for macOS 26 or later. It shows films only. Like the iPhone app it talks to Supabase and Backblaze directly, so no server has to run. `mac/build-app.sh` builds `mac/dist/Personal Library.app` with the project's address and publishable key from `.env`. Built any other way, as in the tests, it uses a local server on port 8789. `mac/project.yml` is the source of the Xcode project: run `xcodegen generate` in `mac/` after adding files.
 
-Upload with the toolbar button or by dropping files on the window. Movies can be given a thumbnail in the upload sheet, on the progress panel while they upload, or later from the movie's More menu. It is stored in B2 beside the original; the website and the iPhone app do not show it yet. **Select** in Movies or Photos, a selection in Files, or a file's menu deletes files. Deleting removes the file from R2 and every stored version from B2, and cannot be undone; the keys need permission to delete files. The app remembers on this Mac where each movie was left, and keeps one frame per movie and a small copy of each photo in `~/Library/Caches/local.personallibrary.mac`, so originals are not read from B2 again for thumbnails. Signing out deletes those pictures.
+Upload with the toolbar button or by dropping files on the window. Movies can be given a thumbnail in the upload sheet, on the progress panel while they upload, or later from the movie's More menu. It is stored in B2 beside the original. **Select** in Movies, or a film's menu, deletes films. Deleting removes every stored version from B2, and cannot be undone; the key needs permission to delete files. The app remembers on this Mac where each movie was left, and keeps one frame per movie in `~/Library/Caches/local.personallibrary.mac`, so originals are not read from B2 again for thumbnails. Signing out deletes those pictures.
 
 MP4 and MOV play in Apple's player. MKV, WebM, AVI, WMV, FLV and Ogg, and anything Apple's player refuses, play through mpv, from the LGPL build of [MPVKit](https://github.com/mpvkit/MPVKit) 1.1.1. Its frameworks are kept in `mac/Packages/MPV/Frameworks`; if they are missing, run `mac/Packages/MPV/fetch.sh`, which downloads and checks them. With mpv there is no picture in picture, HDR films are shown in standard range, and no frame is taken for the thumbnail, so choose one yourself.
 
 In the player, double-click the left or right side to skip 10 seconds and the middle for full screen. Pinch to zoom, then drag or scroll to move the picture. Keys: Space plays and pauses, the left and right arrows skip, up and down change the volume, F is full screen, Z fills the window, 0 resets the zoom, M mutes and Esc goes back. Subtitles and audio languages come from the file; an SRT or VTT file can be added and is kept on this Mac only.
-
-To use another backend: `defaults write local.personallibrary.mac LibraryServer https://your-server`.
 
 The tests run the real `server.mjs` with in-memory storage and a synthetic account, without reading `.env` or touching B2. The media folder needs a short MP4, and one named `Two Languages.mp4`, about a minute long, with English and Tamil audio and two subtitle tracks. `Two Languages.mkv` is the same film as an MKV, with the title `Dolby 5.1` on its English audio. Start it, then press **Product → Test**:
 
@@ -49,21 +47,25 @@ The line figures on the sign-in and empty screens are Hairline figures, drawn wi
 
 ## iPhone app
 
-A native SwiftUI app in [ios/](ios/), for iOS 26.1 or later. It looks like Apple TV on an iPhone and does what the Mac app does: MKV and the other formats through mpv, subtitles and audio languages, resuming, thumbnails, selecting and permanent deletion. Its screens are its own. Everything behind them is in [shared/](shared/), which both apps build from. `ios/project.yml` is the source of the Xcode project: run `xcodegen generate` in `ios/` after adding files.
+A native SwiftUI app in [ios/](ios/), for iOS 26.1 or later. It looks like Apple TV on an iPhone and does what the Mac app does: MKV and the other formats through mpv, subtitles and audio languages, resuming, thumbnails, selecting and permanent deletion. Photos, music and other files are not shown; they stay in the storage for apps of their own. Its screens are its own. Everything behind them is in [shared/](shared/), which both apps build from. `ios/project.yml` is the source of the Xcode project: run `xcodegen generate` in `ios/` after adding files.
 
-In the player, double-tap the left or right side to skip 10 seconds and the middle to fill the screen. Pinch to zoom, then drag to move the picture. Upload from Files or the photo library with the arrow button, and keep the app open until an upload has finished. Where each film was left is remembered on each device by itself.
+In the player, double-tap the left or right side to skip 10 seconds and the middle to fill the screen. Pinch to zoom, then drag to move the picture. Upload films from Files or the photo library with the arrow button, and keep the app open until an upload has finished. Where each film was left is remembered on each device by itself.
 
-The app needs no Mac and no server of ours. Supabase signs in, a small function in the same project ([supabase/functions/library](supabase/functions/library/)) checks what the account may do and hands out private links that work for 12 hours, and films go straight between Backblaze and the iPhone. The storage keys stay in Supabase; the app holds only the project's address and publishable key. The app reads B2 only, so songs stored in R2 are not listed in it.
+The app needs no Mac and no server of ours. Supabase signs in, a small function in the same project ([supabase/functions/library](supabase/functions/library/)) checks what the account may do and hands out private links that work for 12 hours, and films go straight between Backblaze and the iPhone. The storage keys stay in Supabase; the app holds only the project's address and publishable key.
 
 There is one library, and each account has a role in it, set in Supabase under **Table Editor → library_members → role**:
 
 | Role | May |
 |---|---|
 | `none` | Nothing. Every new account starts here |
-| `viewer` | Watch the movies. Photos and other files are not shown |
-| `admin` | See everything, upload, change thumbnails, save copies and delete |
+| `viewer` | Watch the films and play the music |
+| `admin` | Also upload, change, save copies and delete |
 
-Add a person under **Authentication → Users → Add user**, then set their role. The function checks it on every request, so a change works at once. Links already handed out last up to 12 hours. The Mac app and the website still use the local server, where everyone has a library of their own.
+People make their own account in the app, and an admin then gives each a role. To let everyone in at once instead, run `supabase/open-door.sql` in the Supabase SQL editor. The function checks it on every request, so a change works at once. Links already handed out last up to 12 hours. The website still uses the local server, where everyone has a library of their own.
+
+A sign-in has no end date. It is kept on the device and renewed until the person signs out, and being offline or a busy server does not end it.
+
+To share an app, share the built app. It has the project's address and publishable key inside, so nobody needs a key. Only someone who builds from this source needs those two lines in a `.env` file.
 
 1. Run `supabase/deploy.sh` once, and again after changing the function or the B2 key. It opens Supabase's sign-in in the browser.
 2. Run `ios/build-ipa.sh` and add `ios/dist/Personal Library.ipa` in [LiveContainer](https://livecontainer.github.io).
@@ -95,3 +97,17 @@ cd android && ./gradlew :app:installDebug -PlibraryUrl=http://127.0.0.1:8792 -Pl
 `./gradlew :app:testDebugUnitTest :app:lintDebug` runs the unit tests and checks. On the Android emulator, mpv decodes video without the hardware decoder, which gives it no picture there.
 
 mpv comes from [libmpv-android](https://github.com/jarnedemeulemeester/libmpv-android) 1.1.0, which is GPL-3.0-or-later, unlike the LGPL build in the Mac and iPhone apps. Keep that in mind before giving the built app to others. The typeface is Google Sans Flex, under the [Open Font License](android/licenses/GoogleSansFlex-OFL.txt).
+
+## Music app
+
+A native SwiftUI app in [music/](music/), for iOS 26.1 or later, called My Music. It uses the same accounts and roles as the film apps. Songs are in Cloudflare R2, up to 9 GB, and what they are called is in the `songs` table in Supabase. It asks the same cloud function, under `/library/music`.
+
+Admins add songs from Files with the plus at the top: MP3, M4A, AAC, FLAC, WAV and AIFF. Title, artist, album, track, year and cover are read from the file, and can be corrected before adding or later with **Edit** in a song's menu. Keep the app open until the songs have been added. Everyone can play, shuffle, repeat, queue and search, with playback in the background and controls on the lock screen. Favourites and what was played lately are kept on each iPhone by itself. It is laid out like Apple Music, with Home, New, Library and Search, and follows the iPhone's light or dark setting.
+
+Run `music/build-ipa.sh` and add `music/dist/My Music.ipa` in LiveContainer. If nothing happens after choosing files, hold the app's icon in LiveContainer, open its settings and turn on **Fix File Picker**. The film app needs the same for uploading from Files. `music/project.yml` is the source of the Xcode project. The line figure is `music/Design/turntable.js`; `embed.mjs` there writes the page the app loads, and `icon.swift` draws the icon.
+
+The tests need the offline test cloud, which runs the real function with everything else in memory:
+
+```sh
+FIXTURE_MUSIC=/folder/with/songs node music/TestSupport/cloud.mjs
+```

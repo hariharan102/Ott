@@ -24,6 +24,10 @@
 	<string>public.app-category.entertainment</string>
 	<key>LibraryAPIBaseURL</key>
 	<string>$(LIBRARY_API_BASE_URL)</string>
+	<key>LibraryCloudKey</key>
+	<string>$(LIBRARY_CLOUD_KEY)</string>
+	<key>LibraryCloudURL</key>
+	<string>$(LIBRARY_CLOUD_URL)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
